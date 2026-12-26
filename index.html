@@ -1219,7 +1219,7 @@
       const OWNER_SESSION_KEY = 'myphoto_owner_mode_unlocked';
       const STANDEE_STORAGE_KEY = 'myphoto_standee_layout_v1';
       const CONFIG_STORAGE_KEY = 'myphoto_site_config_v1';
-      const ALBUMS_STORAGE_KEY = 'myphoto_albums_v2';
+      const ALBUMS_STORAGE_KEY = 'myphoto_albums_v3';
       const LANG_STORAGE_KEY = 'myphoto_lang_v1';
       const THEME_STORAGE_KEY = 'myphoto_theme_v1';
 
@@ -1234,13 +1234,14 @@
             th: 'รวมภาพความทรงจำบรรยากาศวันคริสต์มาส',
             en: 'Christmas celebration moments & memories'
           },
-          cover: 'albums/christmas/christmas-001.jpg',
+          cover: 'albums/christmas/thumbs/christmas-001.webp',
           photos: Array.from({ length: 50 }, (_, i) => {
             const num = String(i + 1).padStart(3, '0');
             return {
               id: `xmas-${num}`,
               title: { th: `Christmas #${num}`, en: `Christmas #${num}` },
               camera: 'FULL-RES ARCHIVE',
+              thumb: `albums/christmas/thumbs/christmas-${num}.webp`,
               url: `albums/christmas/christmas-${num}.jpg`
             };
           })
@@ -1822,12 +1823,12 @@
         }
 
         grid.innerHTML = filtered.map((alb) => {
-          const cover = alb.cover || (alb.photos && alb.photos[0] && alb.photos[0].url) || '';
+          const cover = alb.cover || (alb.photos && alb.photos[0] && (alb.photos[0].thumb || alb.photos[0].url)) || '';
           const photoCount = alb.photos ? alb.photos.length : 0;
           return `
             <article data-open-album="${escapeHtml(alb.id)}" class="clay-card rounded-[30px] p-4 flex flex-col gap-3.5 cursor-pointer group hover:-translate-y-1 relative">
               <div class="relative clay-recessed rounded-[22px] overflow-hidden aspect-[4/3]">
-                ${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(loc(alb.title))}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />` : ''}
+                ${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(loc(alb.title))}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />` : ''}
                 <span class="clay-card px-2.5 py-1 rounded-xl font-mono-tech text-[10px] font-semibold absolute top-3 left-3">${escapeHtml(alb.code)}</span>
                 <div class="owner-only flex items-center gap-1.5 absolute top-3 right-3 z-10">
                   <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-8 h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
@@ -1913,11 +1914,11 @@
 
         grid.innerHTML = alb.photos.map((photo, idx) => {
           const isSelected = state.selectedIds.has(photo.id);
-          const isCover = alb.cover === photo.url;
+          const isCover = alb.cover === photo.url || (photo.thumb && alb.cover === photo.thumb);
           return `
             <div data-photo-idx="${idx}" class="clay-card rounded-[28px] p-3.5 space-y-3 cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
               <div class="relative clay-recessed rounded-[20px] overflow-hidden aspect-[4/3]">
-                <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy"
+                <img src="${escapeHtml(photo.thumb || photo.url)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy" decoding="async"
                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <button type="button" data-select-photo="${escapeHtml(photo.id)}" aria-label="Select photo"
                   class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity w-8 h-8 rounded-full absolute top-3 right-3 flex items-center justify-center text-xs font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
@@ -1965,7 +1966,7 @@
             const pid = btn.getAttribute('data-cover-photo');
             const photo = alb.photos.find((p) => p.id === pid);
             if (!photo) return;
-            alb.cover = photo.url;
+            alb.cover = photo.thumb || photo.url;
             saveAlbums();
             renderAlbumDetail();
             renderAlbums();
