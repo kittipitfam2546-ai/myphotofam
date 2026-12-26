@@ -4,7 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>my photo — Photo Archive</title>
-  <meta name="description" content="my photo — Soft Clay 3D event photo gallery with multi-select .ZIP delivery and passcode protection." />
+  <meta name="description" content="my photo — คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)" />
+  <meta name="theme-color" content="#efede8" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/webp" href="assets/standee-hero.webp" />
+  <link rel="apple-touch-icon" href="assets/standee-hero.webp" />
+
+  <!-- Open Graph & Social Preview (LINE / Facebook / Messenger) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="my photo" />
+  <meta property="og:title" content="my photo — Photo Archive" />
+  <meta property="og:description" content="คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)" />
+  <meta property="og:image" content="assets/hero-bg.jpg" />
+  <meta property="og:image:width" content="1800" />
+  <meta property="og:image:height" content="1200" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="my photo — Photo Archive" />
+  <meta name="twitter:description" content="คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)" />
+  <meta name="twitter:image" content="assets/hero-bg.jpg" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -683,6 +701,16 @@
             <div class="mobile-center-flex flex flex-wrap items-center gap-2">
               <button type="button" id="backToAlbumsBtn" class="clay-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                 <span data-i18n="backToAlbums">← ย้อนกลับไปหน้าอัลบั้ม</span>
+              </button>
+              <button type="button" id="detailShareAlbumBtn" class="clay-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg>
+                <span data-i18n="shareAlbumBtn">แชร์อัลบั้ม</span>
               </button>
               <button type="button" id="detailEditAlbumBtn" class="owner-only clay-pill px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="editAlbumBtn">
                 ✎ แก้ไขอัลบั้ม
@@ -1368,7 +1396,9 @@
           toastCoverUpdated: 'อัปเดตรูปหน้าปกอัลบั้มแล้ว',
           toastDownloadDone: 'เริ่มดาวน์โหลดไฟล์เรียบร้อยแล้ว',
           toastZipFallback: 'ใช้ระบบรวมไฟล์ .ZIP สำรองในเครื่องเรียบร้อยแล้ว',
-          toastContactCopied: 'คัดลอกชื่อ Facebook: kittipit mui แล้ว'
+          toastContactCopied: 'คัดลอกชื่อ Facebook: kittipit mui แล้ว',
+          shareAlbumBtn: 'แชร์อัลบั้ม',
+          toastAlbumLinkCopied: 'คัดลอกลิงก์อัลบั้มแล้ว — ส่งเข้า LINE / Facebook ได้เลย'
         },
         en: {
           navOverview: 'Overview',
@@ -1488,7 +1518,9 @@
           toastCoverUpdated: 'Album cover updated',
           toastDownloadDone: 'Download started',
           toastZipFallback: 'Used built-in .ZIP bundler',
-          toastContactCopied: 'Copied Facebook: kittipit mui'
+          toastContactCopied: 'Copied Facebook: kittipit mui',
+          shareAlbumBtn: 'Share Album',
+          toastAlbumLinkCopied: 'Album link copied to clipboard'
         }
       };
 
@@ -1871,7 +1903,14 @@
         return albums.find((a) => a.id === state.activeAlbumId) || null;
       }
 
-      function openAlbum(albumId) {
+      function getAlbumIdFromHash() {
+        const match = window.location.hash.match(/^#album=(.+)$/);
+        return match ? decodeURIComponent(match[1]) : null;
+      }
+
+      function openAlbum(albumId, opts = {}) {
+        const alb = albums.find((a) => a.id === albumId);
+        if (!alb) return;
         state.activeAlbumId = albumId;
         state.selectedIds.clear();
         state.selectMode = false;
@@ -1880,10 +1919,15 @@
         if ($('albumDetailView')) $('albumDetailView').classList.remove('hidden');
         renderAlbumDetail();
         updateSelectionDock();
-        if ($('gallery')) $('gallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.title = `${loc(alb.title)} — my photo`;
+        if (!opts.fromHash) {
+          const targetHash = `#album=${encodeURIComponent(albumId)}`;
+          if (window.location.hash !== targetHash) window.location.hash = targetHash;
+        }
+        if (!opts.noScroll && $('gallery')) $('gallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
-      function closeAlbum() {
+      function closeAlbum(opts = {}) {
         state.activeAlbumId = null;
         state.selectMode = false;
         state.selectedIds.clear();
@@ -1892,6 +1936,23 @@
         if ($('albumDetailView')) $('albumDetailView').classList.add('hidden');
         renderAlbums();
         updateSelectionDock();
+        document.title = 'my photo — Photo Archive';
+        if (!opts.fromHash && getAlbumIdFromHash()) {
+          window.location.hash = 'gallery';
+        }
+      }
+
+      function syncFromHash() {
+        const hashAlbumId = getAlbumIdFromHash();
+        if (hashAlbumId && albums.some((a) => a.id === hashAlbumId)) {
+          if (state.activeAlbumId !== hashAlbumId) {
+            closeModal('lightboxModal');
+            openAlbum(hashAlbumId, { fromHash: true });
+          }
+        } else if (state.activeAlbumId) {
+          closeModal('lightboxModal');
+          closeAlbum({ fromHash: true });
+        }
       }
 
       function renderAlbumDetail() {
@@ -2480,7 +2541,28 @@
           renderAlbumDetail();
           if ($('gallery')) $('gallery').scrollIntoView({ behavior: 'smooth' });
         });
-        on('backToAlbumsBtn', 'click', closeAlbum);
+        on('backToAlbumsBtn', 'click', () => closeAlbum());
+        on('detailShareAlbumBtn', 'click', async () => {
+          const alb = getActiveAlbum();
+          if (!alb) return;
+          const base = window.location.href.split('#')[0];
+          const shareUrl = `${base}#album=${encodeURIComponent(alb.id)}`;
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: `${loc(alb.title)} — my photo`,
+                text: loc(alb.subtitle) || loc(alb.title),
+                url: shareUrl
+              });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          copyTextToClipboard(shareUrl);
+          showToast(t('toastAlbumLinkCopied'));
+        });
+        window.addEventListener('hashchange', syncFromHash);
         on('toggleSelectModeBtn', 'click', () => {
           state.selectMode = !state.selectMode;
           if (!state.selectMode) state.selectedIds.clear();
@@ -2552,6 +2634,7 @@
         syncStandeeImages();
         applyStandeeLayout();
 
+        syncFromHash();
         const params = new URLSearchParams(window.location.search);
         if (params.get('admin') === '1' && !state.isOwner) openOwnerLogin();
       });
