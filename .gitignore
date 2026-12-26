@@ -1,0 +1,15 @@
+# Original unoptimized source images & legacy backup HTML (keep local only)
+Gemini_Generated_Image_*.png
+images (2).jpg
+gilme_archive_multi_event_photo_gallery_soft_clay_3d.html
+myphoto-config-backup*.js
+assets/standee-hero.png
+assets/standee-story.png
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+Microsoft/
