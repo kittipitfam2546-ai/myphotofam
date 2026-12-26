@@ -6,6 +6,10 @@ myphoto-config-backup*.js
 assets/standee-hero.png
 assets/standee-story.png
 
+# Node dependencies (for local helper scripts)
+node_modules/
+package-lock.json
+
 # OS & editor files
 .DS_Store
 Thumbs.db

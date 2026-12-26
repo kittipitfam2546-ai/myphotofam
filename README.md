@@ -25,9 +25,19 @@
 3. นำไปวางทับส่วน `const SITE_CONFIG = ...` และ `const DEFAULT_ALBUMS = ...` ในไฟล์ `index.html`
 4. Commit และ Push ขึ้น GitHub (`index.html`, `assets/`, `albums/`) — ไฟล์ต้นฉบับขนาดใหญ่และไฟล์สำรองถูกกันไว้แล้วใน `.gitignore`
 
+## เพิ่มอัลบั้มใหม่อัตโนมัติด้วยสคริปต์
+1. วางไฟล์รูปภาพ (`.jpg`, `.png`, `.webp`) ไว้ในโฟลเดอร์ใหม่ เช่น `albums/sports-day/`
+2. ติดตั้ง `sharp` ครั้งแรก (ถ้ายังไม่มี): `npm install sharp`
+3. รันคำสั่งสร้าง Thumbnail WebP และอัปเดต `index.html` อัตโนมัติ:
+   ```powershell
+   node scripts/add-album.mjs sports-day --title "กีฬาสี 2026" --title-en "Sports Day 2026" --date "20 NOV 2026"
+   ```
+4. รัน `git add index.html albums/sports-day`, `git commit`, และ `git push` เพื่อเผยแพร่
+
 ## โครงสร้างไฟล์สำหรับเผยแพร่
 - `index.html` — หน้าเว็บหลัก (ไฟล์เดียวจบ)
 - `assets/hero-bg.jpg` — พื้นหลัง Hero (1800×1200)
 - `assets/standee-hero.webp` — สแตนดี้รูปบน
 - `assets/standee-story.webp` — สแตนดี้รูปล่าง
 - `albums/` — โฟลเดอร์เก็บรูปภาพแต่ละอัลบั้ม
+- `scripts/add-album.mjs` — สคริปต์สร้าง Thumbnail WebP และอัปเดต `index.html` อัตโนมัติ
