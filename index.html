@@ -846,6 +846,9 @@
                 </svg>
                 <span class="mobile-hide-label hidden sm:inline" data-i18n="qrAlbumBtn">QR Code</span>
               </button>
+              <button type="button" id="detailDesignCoverBtn" class="owner-only clay-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap" title="แต่งหน้าปกกราฟิก">
+                🎨 แต่งปก
+              </button>
               <button type="button" id="detailEditAlbumBtn" class="owner-only clay-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="editAlbumBtn">
                 ✎ แก้ไขอัลบั้ม
               </button>
@@ -1015,6 +1018,100 @@
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" id="qrCopyUrlBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrCopyLinkBtn">คัดลอกลิงก์</button>
         <button type="button" id="qrDownloadBtn" class="clay-btn-primary px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrDownloadBtn">ดาวน์โหลด QR Code (.PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COVER GRAPHIC STUDIO MODAL ==================== -->
+  <div id="coverStudioModal" role="dialog" aria-modal="true" aria-hidden="true"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-modal="coverStudioModal"></div>
+    <div class="modal-spring relative z-10 w-full max-w-4xl max-h-[92vh] overflow-y-auto clay-card rounded-[28px] sm:rounded-[34px] p-5 sm:p-7">
+      <div class="flex items-center justify-between gap-3 mb-4 sm:mb-5">
+        <div>
+          <p class="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[var(--clay-accent)] font-semibold">COVER GRAPHIC STUDIO</p>
+          <h3 class="font-serif-editorial text-xl sm:text-2xl font-semibold">แต่งหน้าปกอัลบั้มกราฟิก</h3>
+        </div>
+        <button type="button" data-close-modal="coverStudioModal" aria-label="Close"
+          class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-[270px_1fr] lg:grid-cols-[310px_1fr] gap-5 sm:gap-6 items-start">
+        <!-- Left: Live 4:5 Photobook Preview -->
+        <div class="flex flex-col items-center">
+          <div class="w-full max-w-[260px] sm:max-w-[300px] clay-card rounded-[26px] p-2.5">
+            <div id="coverStudioPreview" class="relative clay-recessed rounded-[20px] overflow-hidden aspect-[4/5]"></div>
+          </div>
+          <p class="font-mono-tech text-[10px] text-muted mt-2.5 text-center">ตัวอย่างหน้าปกจริง (สัดส่วน 4:5 · ส่งออก 1080×1350px)</p>
+        </div>
+
+        <!-- Right: Studio Controls -->
+        <div class="space-y-4 min-w-0">
+          <!-- 1. Photo Picker -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label class="text-xs font-semibold text-sub">1. เลือกรูปหน้าปก</label>
+              <label for="coverStudioUploadInput" class="clay-pill px-3 py-1 rounded-xl text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                <span>↑ อัปโหลดรูปเอง</span>
+              </label>
+              <input type="file" id="coverStudioUploadInput" accept="image/*" class="hidden" />
+            </div>
+            <div id="coverStudioPhotoStrip" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1.5 min-h-[68px]"></div>
+          </div>
+
+          <!-- 2. Graphic Templates -->
+          <div>
+            <label class="block text-xs font-semibold text-sub mb-2">2. สไตล์กราฟิก (5 เทมเพลต)</label>
+            <div id="coverStudioTemplateRow" class="flex flex-wrap gap-1.5">
+              <button type="button" data-cover-tpl="editorial" class="clay-pill px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Editorial นิตยสาร</button>
+              <button type="button" data-cover-tpl="polaroid" class="clay-pill px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Polaroid ฟิล์ม</button>
+              <button type="button" data-cover-tpl="poster" class="clay-pill px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Poster โปสเตอร์</button>
+              <button type="button" data-cover-tpl="glass" class="clay-pill px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Glass การ์ดแก้ว</button>
+              <button type="button" data-cover-tpl="frame" class="clay-pill px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Luxury กรอบหรู</button>
+            </div>
+          </div>
+
+          <!-- 3. Text Fields -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="coverStudioTagInput" class="block text-xs font-semibold text-sub mb-1.5">3. ป้ายด้านบน (Tag)</label>
+              <input id="coverStudioTagInput" type="text" maxlength="36" placeholder="เช่น ALBUM 01 · 2569" class="clay-input w-full px-3.5 py-2 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label for="coverStudioTitleInput" class="block text-xs font-semibold text-sub mb-1.5">ชื่อหน้าปก (Title)</label>
+              <input id="coverStudioTitleInput" type="text" maxlength="80" placeholder="ชื่ออัลบั้มบนหน้าปก" class="clay-input w-full px-3.5 py-2 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <!-- 4. Accent Color & Focal Point -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-sub mb-1.5">4. สีตกแต่ง (Accent)</label>
+              <div id="coverStudioAccentRow" class="flex items-center gap-2">
+                <button type="button" data-cover-accent="#e38666" title="Terracotta" class="w-7 h-7 rounded-full border-2 border-white shadow cursor-pointer" style="background:#e38666;"></button>
+                <button type="button" data-cover-accent="#d4a853" title="Champagne Gold" class="w-7 h-7 rounded-full border-2 border-white shadow cursor-pointer" style="background:#d4a853;"></button>
+                <button type="button" data-cover-accent="#8ea38b" title="Sage" class="w-7 h-7 rounded-full border-2 border-white shadow cursor-pointer" style="background:#8ea38b;"></button>
+                <button type="button" data-cover-accent="#d98a92" title="Rose" class="w-7 h-7 rounded-full border-2 border-white shadow cursor-pointer" style="background:#d98a92;"></button>
+                <button type="button" data-cover-accent="#ffffff" title="Pure White" class="w-7 h-7 rounded-full border-2 border-black/15 shadow cursor-pointer" style="background:#ffffff;"></button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-sub mb-1.5">ตำแหน่งโฟกัสรูป</label>
+              <div id="coverStudioPosRow" class="clay-recessed rounded-xl p-1 inline-flex items-center gap-1">
+                <button type="button" data-cover-pos="top" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer">บน</button>
+                <button type="button" data-cover-pos="center" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer">กลาง</button>
+                <button type="button" data-cover-pos="bottom" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer">ล่าง</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button type="button" id="coverStudioSaveBtn" class="clay-btn-primary px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">บันทึกเป็นหน้าปกอัลบั้ม</button>
+            <button type="button" id="coverStudioDownloadBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">ดาวน์โหลดภาพปก (.PNG)</button>
+            <button type="button" id="coverStudioResetBtn" class="clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-[var(--clay-danger)] cursor-pointer ml-auto">รีเซ็ตปกเดิม</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1463,6 +1560,7 @@
       const STANDEE_STORAGE_KEY = 'myphoto_standee_layout_v1';
       const CONFIG_STORAGE_KEY = 'myphoto_site_config_v1';
       const ALBUMS_STORAGE_KEY = 'myphoto_albums_v3';
+      const ALBUM_COVERS_STORAGE_KEY = 'myphoto_album_covers_v1';
       const FAVORITES_STORAGE_KEY = 'myphoto_favorites_v1';
       const GRID_DENSITY_STORAGE_KEY = 'myphoto_grid_density_v1';
       const LANG_STORAGE_KEY = 'myphoto_lang_v1';
@@ -2207,40 +2305,12 @@
         }
 
         grid.innerHTML = filtered.map((alb) => {
-          const rawCover = alb.cover || (alb.photos && alb.photos[0] && (alb.photos[0].thumb || alb.photos[0].url)) || '';
-          const isDrive = alb.source === 'drive';
-          const coverIdMatch = isDrive ? rawCover.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
-          const driveOrigin = isDrive && alb.driveFolderUrl ? alb.driveFolderUrl.split('/drive/')[0] : '';
-          const primaryCover = (coverIdMatch && driveOrigin) ? `${driveOrigin}/thumbnail?sz=w720&id=${coverIdMatch[1]}` : rawCover;
-          const photoCount = alb.photos ? alb.photos.length : 0;
-          const countLabel = (isDrive && !alb.lazyLoaded && photoCount === 0) ? 'Google Drive' : `${photoCount} ${t('photosUnit')}`;
+          const custom = getAlbumCoverStyle(alb.id);
+          const useQueue = shouldUseDriveQueueForCover(alb, custom);
           return `
             <article data-open-album="${escapeHtml(alb.id)}" class="clay-card rounded-[22px] sm:rounded-[30px] p-2 sm:p-3 cursor-pointer group hover:-translate-y-1.5 transition-all duration-300 relative">
-              <div class="relative clay-recessed ${isDrive ? 'photo-skeleton' : ''} rounded-[16px] sm:rounded-[22px] overflow-hidden aspect-[4/5]">
-                ${primaryCover
-                  ? (isDrive
-                    ? `<img data-drive-src="${escapeHtml(primaryCover)}" data-drive-fallback="${escapeHtml(rawCover)}" alt="${escapeHtml(loc(alb.title))}" decoding="async" referrerpolicy="no-referrer" class="photo-fade w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />`
-                    : `<img src="${escapeHtml(primaryCover)}" alt="${escapeHtml(loc(alb.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />`)
-                  : ''}
-                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10 pointer-events-none"></div>
-                <div class="absolute inset-0 rounded-[16px] sm:rounded-[22px] ring-1 ring-inset ring-white/15 pointer-events-none"></div>
-
-                <div class="absolute top-2.5 left-2.5 right-2.5 sm:top-3.5 sm:left-3.5 sm:right-3.5 flex items-center justify-between gap-2 z-10">
-                  <span class="px-2.5 py-1 rounded-full font-mono-tech text-[9px] sm:text-[10px] font-semibold tracking-wider text-white/95 bg-black/40 backdrop-blur-md border border-white/15">${escapeHtml(alb.code)}</span>
-                  <div class="owner-only flex items-center gap-1.5">
-                    <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
-                    <button type="button" data-delete-album="${escapeHtml(alb.id)}" title="Delete album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs text-[var(--clay-danger)] hover:scale-105 cursor-pointer">✕</button>
-                  </div>
-                </div>
-
-                <div class="absolute inset-x-0 bottom-0 p-3 sm:p-5 flex flex-col justify-end z-10">
-                  <div class="w-6 sm:w-8 h-0.5 rounded-full mb-1.5 sm:mb-2" style="background: #e38666;"></div>
-                  <h3 class="font-serif-editorial text-sm sm:text-xl font-semibold text-white leading-snug line-clamp-2 drop-shadow-sm">${escapeHtml(loc(alb.title))}</h3>
-                  <div class="flex items-center justify-between gap-2 mt-1.5 sm:mt-2.5">
-                    <span class="font-mono-tech text-[9px] sm:text-[11px] text-white/80 truncate">${escapeHtml(countLabel)} · ${escapeHtml(alb.date)}</span>
-                    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 flex items-center justify-center text-xs text-white bg-white/20 backdrop-blur-md border border-white/25 transition-transform duration-300 group-hover:translate-x-0.5">→</span>
-                  </div>
-                </div>
+              <div class="relative clay-recessed ${useQueue ? 'photo-skeleton' : ''} rounded-[16px] sm:rounded-[22px] overflow-hidden aspect-[4/5]">
+                ${renderAlbumCoverCardInner(alb, custom, { interactive: true, useQueue })}
               </div>
             </article>`;
         }).join('');
@@ -2259,7 +2329,8 @@
               let step = 0;
               const done = () => {
                 img.classList.add('is-loaded');
-                if (img.parentElement) img.parentElement.classList.remove('photo-skeleton');
+                const skelHost = img.closest('.photo-skeleton');
+                if (skelHost) skelHost.classList.remove('photo-skeleton');
                 activeCount--;
                 pump();
               };
@@ -2283,6 +2354,12 @@
         grid.querySelectorAll('[data-open-album]').forEach((card) => {
           card.addEventListener('click', () => openAlbum(card.getAttribute('data-open-album')));
         });
+        grid.querySelectorAll('[data-design-cover]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCoverStudio(btn.getAttribute('data-design-cover'));
+          });
+        });
         grid.querySelectorAll('[data-edit-album]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -2294,6 +2371,539 @@
             e.stopPropagation();
             deleteAlbumById(btn.getAttribute('data-delete-album'));
           });
+        });
+      }
+
+      // ==================== COVER GRAPHIC STUDIO ==================== 
+      let albumCoverStyles = (function loadAlbumCovers() {
+        try {
+          const raw = localStorage.getItem(ALBUM_COVERS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      })();
+
+      function saveAlbumCovers() {
+        try {
+          localStorage.setItem(ALBUM_COVERS_STORAGE_KEY, JSON.stringify(albumCoverStyles));
+          return true;
+        } catch (_) {
+          showToast('พื้นที่จัดเก็บเต็ม ลองเลือกรูปในอัลบั้มแทนการอัปโหลดรูปใหญ่');
+          return false;
+        }
+      }
+
+      function getAlbumCoverStyle(albumId) {
+        return (albumCoverStyles && albumCoverStyles[albumId]) || null;
+      }
+
+      function resolveCoverMedia(alb, custom) {
+        const isDrive = alb.source === 'drive';
+        const driveOrigin = isDrive && alb.driveFolderUrl ? alb.driveFolderUrl.split('/drive/')[0] : '';
+        if (custom && custom.photoSrc) {
+          return {
+            primary: custom.photoSrc,
+            fallback: custom.fallbackSrc || custom.photoSrc,
+            isDriveImg: Boolean(custom.isDriveImg)
+          };
+        }
+        const rawCover = alb.cover || (alb.photos && alb.photos[0] && (alb.photos[0].thumb || alb.photos[0].url)) || '';
+        const coverIdMatch = isDrive ? rawCover.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
+        const primary = (coverIdMatch && driveOrigin) ? `${driveOrigin}/thumbnail?sz=w720&id=${coverIdMatch[1]}` : rawCover;
+        return { primary, fallback: rawCover, isDriveImg: isDrive && Boolean(primary) };
+      }
+
+      function shouldUseDriveQueueForCover(alb, custom) {
+        const media = resolveCoverMedia(alb, custom);
+        return media.isDriveImg && !String(media.primary || '').startsWith('data:');
+      }
+
+      function renderAlbumCoverCardInner(alb, custom, opts = {}) {
+        const interactive = Boolean(opts.interactive);
+        const useQueue = Boolean(opts.useQueue);
+        const tpl = (custom && custom.template) || 'editorial';
+        const tagText = (custom && typeof custom.tag === 'string' && custom.tag.trim()) ? custom.tag.trim() : (alb.code || 'ALBUM');
+        const titleText = (custom && typeof custom.title === 'string' && custom.title.trim()) ? custom.title.trim() : loc(alb.title);
+        const accent = (custom && custom.accent) || '#e38666';
+        const pos = (custom && custom.pos) || 'center';
+        const posClass = pos === 'top' ? 'object-top' : (pos === 'bottom' ? 'object-bottom' : 'object-center');
+        const media = resolveCoverMedia(alb, custom);
+        const isDrive = alb.source === 'drive';
+        const photoCount = alb.photos ? alb.photos.length : 0;
+        const countLabel = (isDrive && !alb.lazyLoaded && photoCount === 0) ? 'Google Drive' : `${photoCount} ${t('photosUnit')}`;
+        const metaLine = `${countLabel} · ${alb.date || ''}`;
+
+        const ownerControls = interactive ? `
+          <div class="owner-only flex items-center gap-1">
+            <button type="button" data-design-cover="${escapeHtml(alb.id)}" title="แต่งหน้าปกกราฟิก" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">🎨</button>
+            <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
+            <button type="button" data-delete-album="${escapeHtml(alb.id)}" title="Delete album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs text-[var(--clay-danger)] hover:scale-105 cursor-pointer">✕</button>
+          </div>` : '';
+
+        const buildImg = (extraClass = '') => {
+          if (!media.primary) return '';
+          const hoverCls = interactive ? 'transition-transform duration-700 group-hover:scale-105' : '';
+          if (useQueue && media.isDriveImg && !String(media.primary).startsWith('data:')) {
+            return `<img data-drive-src="${escapeHtml(media.primary)}" data-drive-fallback="${escapeHtml(media.fallback)}" alt="${escapeHtml(titleText)}" decoding="async" referrerpolicy="no-referrer" class="photo-fade w-full h-full object-cover ${posClass} ${hoverCls} ${extraClass}" />`;
+          }
+          return `<img src="${escapeHtml(media.primary)}" alt="${escapeHtml(titleText)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover ${posClass} ${hoverCls} ${extraClass}" />`;
+        };
+
+        if (tpl === 'polaroid') {
+          return `
+            <div class="w-full h-full flex flex-col p-2.5 sm:p-3.5 pb-3 sm:pb-4" style="background:#faf7f2;">
+              <div class="relative flex-1 rounded-[12px] sm:rounded-[14px] overflow-hidden bg-black/10">
+                ${buildImg()}
+                <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-2 z-10">
+                  <span class="px-2 py-0.5 rounded-full font-mono-tech text-[9px] font-semibold tracking-wider text-white bg-black/45 backdrop-blur-md">${escapeHtml(tagText)}</span>
+                  ${ownerControls}
+                </div>
+              </div>
+              <div class="pt-2.5 sm:pt-3 px-1 flex items-end justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-0.5">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(accent)};"></span>
+                    <span class="font-mono-tech text-[9px] sm:text-[10px] tracking-wider uppercase truncate" style="color:#6b645c;">${escapeHtml(metaLine)}</span>
+                  </div>
+                  <h3 class="font-serif-editorial text-sm sm:text-lg font-semibold leading-snug line-clamp-2" style="color:#1c1a17;">${escapeHtml(titleText)}</h3>
+                </div>
+                <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-bold" style="background:${escapeHtml(accent)};color:${accent === '#ffffff' ? '#1c1a17' : '#ffffff'};">→</span>
+              </div>
+            </div>`;
+        }
+
+        if (tpl === 'poster') {
+          return `
+            ${buildImg()}
+            <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg, rgba(12,11,10,0.42) 0%, rgba(12,11,10,0.12) 40%, rgba(12,11,10,0.88) 100%);"></div>
+            <div class="absolute inset-0 pointer-events-none opacity-25 mix-blend-soft-light" style="background:linear-gradient(145deg, ${escapeHtml(accent)}, transparent 65%);"></div>
+            <div class="absolute top-2.5 left-2.5 right-2.5 sm:top-3.5 sm:left-3.5 sm:right-3.5 flex items-center justify-between gap-2 z-10">
+              <span class="px-2.5 py-1 rounded-md font-mono-tech text-[9px] sm:text-[10px] font-bold tracking-[0.18em] uppercase text-white border" style="border-color:${escapeHtml(accent)};background:rgba(12,11,10,0.45);">${escapeHtml(tagText)}</span>
+              ${ownerControls}
+            </div>
+            <div class="absolute inset-x-0 bottom-0 p-3.5 sm:p-5 flex flex-col justify-end z-10">
+              <h3 class="font-serif-editorial text-base sm:text-2xl font-bold text-white leading-tight line-clamp-2 tracking-tight drop-shadow">${escapeHtml(titleText)}</h3>
+              <div class="w-full h-px my-2 opacity-60" style="background:${escapeHtml(accent)};"></div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-tech text-[9px] sm:text-[11px] uppercase tracking-wider text-white/90 truncate">${escapeHtml(metaLine)}</span>
+                <span class="font-mono-tech text-[10px] font-bold tracking-widest uppercase" style="color:${escapeHtml(accent)};">OPEN →</span>
+              </div>
+            </div>`;
+        }
+
+        if (tpl === 'glass') {
+          return `
+            ${buildImg()}
+            <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/35 pointer-events-none"></div>
+            <div class="absolute top-2.5 left-2.5 right-2.5 sm:top-3.5 sm:left-3.5 sm:right-3.5 flex items-center justify-between gap-2 z-10">
+              <span class="px-2.5 py-1 rounded-full font-mono-tech text-[9px] sm:text-[10px] font-semibold tracking-wider text-white bg-white/15 backdrop-blur-md border border-white/25">${escapeHtml(tagText)}</span>
+              ${ownerControls}
+            </div>
+            <div class="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3.5 sm:bottom-3.5 p-2.5 sm:p-3.5 rounded-[14px] sm:rounded-[18px] bg-black/45 backdrop-blur-xl border border-white/25 z-10">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="w-5 h-1 rounded-full shrink-0" style="background:${escapeHtml(accent)};"></span>
+                    <span class="font-mono-tech text-[9px] sm:text-[10px] text-white/80 truncate">${escapeHtml(metaLine)}</span>
+                  </div>
+                  <h3 class="font-serif-editorial text-sm sm:text-lg font-semibold text-white leading-snug line-clamp-2">${escapeHtml(titleText)}</h3>
+                </div>
+                <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-xs text-white bg-white/20 border border-white/25">→</span>
+              </div>
+            </div>`;
+        }
+
+        if (tpl === 'frame') {
+          return `
+            ${buildImg()}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35 pointer-events-none"></div>
+            <div class="absolute inset-2 sm:inset-3 rounded-[12px] sm:rounded-[16px] border pointer-events-none opacity-80" style="border-color:${escapeHtml(accent)};"></div>
+            <div class="absolute inset-3 sm:inset-4 rounded-[9px] sm:rounded-[12px] border border-white/25 pointer-events-none"></div>
+            <div class="absolute top-4 left-4 right-4 sm:top-5 sm:left-5 sm:right-5 flex items-center justify-between gap-2 z-10">
+              <span class="px-2.5 py-0.5 rounded-full font-mono-tech text-[8px] sm:text-[10px] font-semibold tracking-[0.18em] uppercase text-white bg-black/45 backdrop-blur-sm border border-white/20">${escapeHtml(tagText)}</span>
+              ${ownerControls}
+            </div>
+            <div class="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6 text-center flex flex-col items-center z-10">
+              <div class="w-8 h-px mb-2" style="background:${escapeHtml(accent)};"></div>
+              <h3 class="font-serif-editorial text-sm sm:text-xl font-semibold text-white leading-snug line-clamp-2 drop-shadow-sm">${escapeHtml(titleText)}</h3>
+              <span class="font-mono-tech text-[9px] sm:text-[10px] tracking-widest uppercase text-white/80 mt-1.5">${escapeHtml(metaLine)}</span>
+            </div>`;
+        }
+
+        // Default: editorial
+        return `
+          ${buildImg()}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10 pointer-events-none"></div>
+          <div class="absolute inset-0 rounded-[16px] sm:rounded-[22px] ring-1 ring-inset ring-white/15 pointer-events-none"></div>
+          <div class="absolute top-2.5 left-2.5 right-2.5 sm:top-3.5 sm:left-3.5 sm:right-3.5 flex items-center justify-between gap-2 z-10">
+            <span class="px-2.5 py-1 rounded-full font-mono-tech text-[9px] sm:text-[10px] font-semibold tracking-wider text-white/95 bg-black/40 backdrop-blur-md border border-white/15">${escapeHtml(tagText)}</span>
+            ${ownerControls}
+          </div>
+          <div class="absolute inset-x-0 bottom-0 p-3 sm:p-5 flex flex-col justify-end z-10">
+            <div class="w-6 sm:w-8 h-0.5 rounded-full mb-1.5 sm:mb-2" style="background:${escapeHtml(accent)};"></div>
+            <h3 class="font-serif-editorial text-sm sm:text-xl font-semibold text-white leading-snug line-clamp-2 drop-shadow-sm">${escapeHtml(titleText)}</h3>
+            <div class="flex items-center justify-between gap-2 mt-1.5 sm:mt-2.5">
+              <span class="font-mono-tech text-[9px] sm:text-[11px] text-white/80 truncate">${escapeHtml(countLabel)} · ${escapeHtml(alb.date)}</span>
+              <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 flex items-center justify-center text-xs text-white bg-white/20 backdrop-blur-md border border-white/25 transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+            </div>
+          </div>`;
+      }
+
+      const coverStudioDraft = {
+        albumId: null,
+        photoSrc: '',
+        fallbackSrc: '',
+        isDriveImg: false,
+        template: 'editorial',
+        tag: '',
+        title: '',
+        accent: '#e38666',
+        pos: 'center'
+      };
+
+      function syncCoverStudioControls() {
+        document.querySelectorAll('#coverStudioTemplateRow [data-cover-tpl]').forEach((btn) => {
+          const active = btn.getAttribute('data-cover-tpl') === coverStudioDraft.template;
+          btn.classList.toggle('clay-btn-primary', active);
+          btn.classList.toggle('clay-pill', !active);
+        });
+        document.querySelectorAll('#coverStudioAccentRow [data-cover-accent]').forEach((btn) => {
+          const active = btn.getAttribute('data-cover-accent') === coverStudioDraft.accent;
+          btn.style.transform = active ? 'scale(1.18)' : 'scale(1)';
+          btn.style.boxShadow = active ? '0 0 0 2.5px var(--clay-ink)' : '';
+        });
+        document.querySelectorAll('#coverStudioPosRow [data-cover-pos]').forEach((btn) => {
+          const active = btn.getAttribute('data-cover-pos') === coverStudioDraft.pos;
+          btn.classList.toggle('clay-btn-primary', active);
+          btn.classList.toggle('text-sub', !active);
+        });
+      }
+
+      function renderCoverStudioPreview() {
+        const preview = $('coverStudioPreview');
+        const alb = albums.find((a) => a.id === coverStudioDraft.albumId);
+        if (!preview || !alb) return;
+        preview.innerHTML = renderAlbumCoverCardInner(alb, coverStudioDraft, { interactive: false, useQueue: false });
+        const img = preview.querySelector('img');
+        if (img && coverStudioDraft.fallbackSrc && coverStudioDraft.fallbackSrc !== coverStudioDraft.photoSrc) {
+          img.onerror = () => {
+            if (img.src !== coverStudioDraft.fallbackSrc) img.src = coverStudioDraft.fallbackSrc;
+          };
+        }
+        syncCoverStudioControls();
+      }
+
+      function renderCoverStudioPhotoStrip(alb) {
+        const strip = $('coverStudioPhotoStrip');
+        if (!strip || !alb) return;
+        const isDrive = alb.source === 'drive';
+        const driveOrigin = isDrive && alb.driveFolderUrl ? alb.driveFolderUrl.split('/drive/')[0] : '';
+        const photos = Array.isArray(alb.photos) ? alb.photos : [];
+
+        if (isDrive && !alb.lazyLoaded && !photos.length) {
+          strip.innerHTML = `<div class="text-xs text-muted py-3 px-2">กำลังโหลดรายการรูปจาก Google Drive...</div>`;
+          loadDriveAlbumPhotos(alb).then(() => {
+            if (coverStudioDraft.albumId === alb.id) renderCoverStudioPhotoStrip(alb);
+          });
+          return;
+        }
+
+        if (!photos.length) {
+          strip.innerHTML = `<div class="text-xs text-muted py-3 px-2">ยังไม่มีรูปในอัลบั้ม กด "อัปโหลดรูปเอง" ด้านบนได้</div>`;
+          return;
+        }
+
+        const items = photos.slice(0, 60);
+        strip.innerHTML = items.map((p, idx) => {
+          const rawThumb = p.thumb || p.url || '';
+          const rawFull = p.url || p.thumb || '';
+          const idMatch = isDrive ? (rawThumb.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawFull.match(/\/d\/([a-zA-Z0-9_-]+)/)) : null;
+          const stripThumb = (idMatch && driveOrigin) ? `${driveOrigin}/thumbnail?sz=w240&id=${idMatch[1]}` : rawThumb;
+          const coverSrc = (idMatch && driveOrigin) ? `${driveOrigin}/thumbnail?sz=w720&id=${idMatch[1]}` : rawFull;
+          const isSelected = coverStudioDraft.photoSrc === coverSrc || coverStudioDraft.photoSrc === rawThumb;
+          return `
+            <button type="button" data-pick-cover-idx="${idx}" data-cover-src="${escapeHtml(coverSrc)}" data-cover-fb="${escapeHtml(rawFull)}" data-cover-drive="${isDrive ? '1' : '0'}" class="shrink-0 w-14 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${isSelected ? 'border-[var(--clay-accent)] scale-105 shadow-md' : 'border-transparent opacity-80 hover:opacity-100'}">
+              <img src="${escapeHtml(stripThumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+            </button>`;
+        }).join('');
+
+        strip.querySelectorAll('[data-pick-cover-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            coverStudioDraft.photoSrc = btn.getAttribute('data-cover-src') || '';
+            coverStudioDraft.fallbackSrc = btn.getAttribute('data-cover-fb') || coverStudioDraft.photoSrc;
+            coverStudioDraft.isDriveImg = btn.getAttribute('data-cover-drive') === '1';
+            strip.querySelectorAll('[data-pick-cover-idx]').forEach((b) => {
+              const sel = b === btn;
+              b.classList.toggle('border-[var(--clay-accent)]', sel);
+              b.classList.toggle('scale-105', sel);
+              b.classList.toggle('border-transparent', !sel);
+              b.classList.toggle('opacity-80', !sel);
+            });
+            renderCoverStudioPreview();
+          });
+        });
+      }
+
+      function openCoverStudio(albumId) {
+        if (!state.isOwner) {
+          showToast('กรุณาเข้าโหมดเจ้าของ (Owner) ก่อนแต่งหน้าปก');
+          return;
+        }
+        const alb = albums.find((a) => a.id === albumId);
+        if (!alb) return;
+        const existing = getAlbumCoverStyle(alb.id);
+        const media = resolveCoverMedia(alb, existing);
+        coverStudioDraft.albumId = alb.id;
+        coverStudioDraft.photoSrc = media.primary;
+        coverStudioDraft.fallbackSrc = media.fallback;
+        coverStudioDraft.isDriveImg = media.isDriveImg;
+        coverStudioDraft.template = (existing && existing.template) || 'editorial';
+        coverStudioDraft.tag = (existing && existing.tag) || alb.code || 'ALBUM';
+        coverStudioDraft.title = (existing && existing.title) || loc(alb.title);
+        coverStudioDraft.accent = (existing && existing.accent) || '#e38666';
+        coverStudioDraft.pos = (existing && existing.pos) || 'center';
+
+        if ($('coverStudioTagInput')) $('coverStudioTagInput').value = coverStudioDraft.tag;
+        if ($('coverStudioTitleInput')) $('coverStudioTitleInput').value = coverStudioDraft.title;
+        if ($('coverStudioUploadInput')) $('coverStudioUploadInput').value = '';
+
+        openModal('coverStudioModal');
+        renderCoverStudioPreview();
+        renderCoverStudioPhotoStrip(alb);
+      }
+
+      function exportCoverStudioPng() {
+        const alb = albums.find((a) => a.id === coverStudioDraft.albumId);
+        if (!alb || !coverStudioDraft.photoSrc) {
+          showToast('กรุณาเลือกรูปหน้าปกก่อนดาวน์โหลด');
+          return;
+        }
+        const W = 1080;
+        const H = 1350;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        if (!String(coverStudioDraft.photoSrc).startsWith('data:')) img.crossOrigin = 'anonymous';
+
+        const drawCoverImg = (dx, dy, dw, dh, radius = 0) => {
+          ctx.save();
+          if (radius > 0) {
+            ctx.beginPath();
+            ctx.roundRect(dx, dy, dw, dh, radius);
+            ctx.clip();
+          }
+          const ir = img.naturalWidth / Math.max(1, img.naturalHeight);
+          const dr = dw / dh;
+          let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+          if (ir > dr) {
+            sw = img.naturalHeight * dr;
+            sx = (img.naturalWidth - sw) / 2;
+          } else {
+            sh = img.naturalWidth / dr;
+            if (coverStudioDraft.pos === 'top') sy = 0;
+            else if (coverStudioDraft.pos === 'bottom') sy = img.naturalHeight - sh;
+            else sy = (img.naturalHeight - sh) / 2;
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+          ctx.restore();
+        };
+
+        const wrapLines = (text, maxW, maxLines = 2) => {
+          const words = String(text || '').split(/\s+/);
+          const lines = [];
+          let cur = '';
+          for (const w of words) {
+            const next = cur ? `${cur} ${w}` : w;
+            if (ctx.measureText(next).width <= maxW || !cur) cur = next;
+            else { lines.push(cur); cur = w; if (lines.length >= maxLines) break; }
+          }
+          if (cur && lines.length < maxLines) lines.push(cur);
+          return lines;
+        };
+
+        img.onload = () => {
+          try {
+            const tpl = coverStudioDraft.template;
+            const accent = coverStudioDraft.accent || '#e38666';
+            const tag = (coverStudioDraft.tag || alb.code || 'ALBUM').trim();
+            const title = (coverStudioDraft.title || loc(alb.title)).trim();
+            const photoCount = alb.photos ? alb.photos.length : 0;
+            const meta = `${photoCount > 0 ? photoCount + ' รูป' : 'Google Drive'} · ${alb.date || ''}`;
+
+            if (tpl === 'polaroid') {
+              ctx.fillStyle = '#faf7f2';
+              ctx.fillRect(0, 0, W, H);
+              drawCoverImg(56, 56, W - 112, H - 310, 28);
+              ctx.fillStyle = 'rgba(0,0,0,0.48)';
+              ctx.beginPath(); ctx.roundRect(88, 88, Math.max(180, tag.length * 18 + 56), 54, 27); ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '600 24px monospace';
+              ctx.fillText(tag, 116, 123);
+              ctx.fillStyle = accent;
+              ctx.beginPath(); ctx.arc(72, H - 190, 10, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#6b645c';
+              ctx.font = '600 26px monospace';
+              ctx.fillText(meta.toUpperCase(), 96, H - 181);
+              ctx.fillStyle = '#1c1a17';
+              ctx.font = '600 62px Georgia, serif';
+              const lines = wrapLines(title, W - 130, 2);
+              lines.forEach((ln, i) => ctx.fillText(ln, 60, H - 112 + i * 70));
+            } else {
+              drawCoverImg(0, 0, W, H, 0);
+              const g = ctx.createLinearGradient(0, 0, 0, H);
+              g.addColorStop(0, 'rgba(12,11,10,0.34)');
+              g.addColorStop(0.45, 'rgba(12,11,10,0.12)');
+              g.addColorStop(1, 'rgba(12,11,10,0.88)');
+              ctx.fillStyle = g;
+              ctx.fillRect(0, 0, W, H);
+
+              if (tpl === 'frame') {
+                ctx.strokeStyle = accent; ctx.lineWidth = 4;
+                ctx.strokeRect(42, 42, W - 84, H - 84);
+                ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2;
+                ctx.strokeRect(62, 62, W - 124, H - 124);
+                ctx.fillStyle = 'rgba(0,0,0,0.48)';
+                ctx.beginPath(); ctx.roundRect(88, 92, Math.max(200, tag.length * 18 + 64), 56, 28); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.font = '600 24px monospace';
+                ctx.fillText(tag.toUpperCase(), 118, 128);
+                ctx.fillStyle = accent; ctx.fillRect(W / 2 - 60, H - 290, 120, 4);
+                ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '600 66px Georgia, serif';
+                const lines = wrapLines(title, W - 200, 2);
+                lines.forEach((ln, i) => ctx.fillText(ln, W / 2, H - 205 + i * 76));
+                ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.font = '600 26px monospace';
+                ctx.fillText(meta.toUpperCase(), W / 2, H - 82);
+                ctx.textAlign = 'left';
+              } else if (tpl === 'glass') {
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.beginPath(); ctx.roundRect(56, 56, Math.max(200, tag.length * 18 + 64), 58, 29); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.font = '600 24px monospace';
+                ctx.fillText(tag, 86, 93);
+                ctx.fillStyle = 'rgba(15,14,13,0.58)';
+                ctx.beginPath(); ctx.roundRect(56, H - 305, W - 112, 245, 38); ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect(96, H - 256, 76, 10, 5); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.font = '600 26px monospace';
+                ctx.fillText(meta, 190, H - 243);
+                ctx.fillStyle = '#ffffff'; ctx.font = '600 62px Georgia, serif';
+                const lines = wrapLines(title, W - 200, 2);
+                lines.forEach((ln, i) => ctx.fillText(ln, 96, H - 170 + i * 72));
+              } else {
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.beginPath(); ctx.roundRect(56, 56, Math.max(200, tag.length * 18 + 64), 58, tpl === 'poster' ? 14 : 29); ctx.fill();
+                if (tpl === 'poster') { ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.stroke(); }
+                ctx.fillStyle = '#ffffff'; ctx.font = '600 24px monospace';
+                ctx.fillText(tag.toUpperCase(), 86, 93);
+                ctx.fillStyle = accent;
+                if (tpl === 'poster') ctx.fillRect(56, H - 150, W - 112, 3);
+                else { ctx.beginPath(); ctx.roundRect(56, H - 310, 96, 8, 4); ctx.fill(); }
+                ctx.fillStyle = '#ffffff'; ctx.font = tpl === 'poster' ? '700 74px Georgia, serif' : '600 66px Georgia, serif';
+                const lines = wrapLines(title, W - 120, 2);
+                const baseY = tpl === 'poster' ? H - 265 : H - 220;
+                lines.forEach((ln, i) => ctx.fillText(ln, 56, baseY + i * 80));
+                ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '600 28px monospace';
+                ctx.fillText(meta, 56, H - 82);
+              }
+            }
+
+            const dataUrl = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `${(alb.id || 'album').replace(/[^a-zA-Z0-9_-]/g, '-')}-cover.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('ดาวน์โหลดภาพปกกราฟิก (.PNG) เรียบร้อยแล้ว');
+          } catch (_) {
+            showToast('รูปจาก Google Drive ติดสิทธิ์ CORS ตอนส่งออก PNG — กด "อัปโหลดรูปเอง" เพื่อดาวน์โหลด PNG (แต่บันทึกขึ้นหน้าเว็บได้ปกติ)');
+          }
+        };
+        img.onerror = () => {
+          showToast('รูปจาก Google Drive ติดสิทธิ์ CORS ตอนส่งออก PNG — กด "อัปโหลดรูปเอง" เพื่อดาวน์โหลด PNG (แต่บันทึกขึ้นหน้าเว็บได้ปกติ)');
+        };
+        img.src = coverStudioDraft.photoSrc;
+      }
+
+      function bindCoverStudioEvents() {
+        document.querySelectorAll('#coverStudioTemplateRow [data-cover-tpl]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            coverStudioDraft.template = btn.getAttribute('data-cover-tpl') || 'editorial';
+            renderCoverStudioPreview();
+          });
+        });
+        document.querySelectorAll('#coverStudioAccentRow [data-cover-accent]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            coverStudioDraft.accent = btn.getAttribute('data-cover-accent') || '#e38666';
+            renderCoverStudioPreview();
+          });
+        });
+        document.querySelectorAll('#coverStudioPosRow [data-cover-pos]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            coverStudioDraft.pos = btn.getAttribute('data-cover-pos') || 'center';
+            renderCoverStudioPreview();
+          });
+        });
+        on('coverStudioTagInput', 'input', (e) => {
+          coverStudioDraft.tag = e.target.value;
+          renderCoverStudioPreview();
+        });
+        on('coverStudioTitleInput', 'input', (e) => {
+          coverStudioDraft.title = e.target.value;
+          renderCoverStudioPreview();
+        });
+        on('coverStudioUploadInput', 'change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const tmp = new Image();
+            tmp.onload = () => {
+              const maxSide = 760;
+              const scale = Math.min(1, maxSide / Math.max(tmp.naturalWidth || 1, tmp.naturalHeight || 1));
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(tmp.naturalWidth * scale));
+              c.height = Math.max(1, Math.round(tmp.naturalHeight * scale));
+              c.getContext('2d').drawImage(tmp, 0, 0, c.width, c.height);
+              const compressed = c.toDataURL('image/jpeg', 0.84);
+              coverStudioDraft.photoSrc = compressed;
+              coverStudioDraft.fallbackSrc = compressed;
+              coverStudioDraft.isDriveImg = false;
+              renderCoverStudioPreview();
+              showToast('อัปโหลดรูปหน้าปกเรียบร้อยแล้ว');
+            };
+            tmp.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        on('coverStudioSaveBtn', 'click', () => {
+          if (!coverStudioDraft.albumId) return;
+          albumCoverStyles[coverStudioDraft.albumId] = {
+            photoSrc: coverStudioDraft.photoSrc,
+            fallbackSrc: coverStudioDraft.fallbackSrc,
+            isDriveImg: coverStudioDraft.isDriveImg,
+            template: coverStudioDraft.template,
+            tag: coverStudioDraft.tag,
+            title: coverStudioDraft.title,
+            accent: coverStudioDraft.accent,
+            pos: coverStudioDraft.pos
+          };
+          if (saveAlbumCovers()) {
+            renderAlbums();
+            closeModal('coverStudioModal');
+            showToast('บันทึกหน้าปกกราฟิกเรียบร้อยแล้ว');
+          }
+        });
+        on('coverStudioDownloadBtn', 'click', exportCoverStudioPng);
+        on('coverStudioResetBtn', 'click', () => {
+          if (!coverStudioDraft.albumId) return;
+          delete albumCoverStyles[coverStudioDraft.albumId];
+          saveAlbumCovers();
+          renderAlbums();
+          closeModal('coverStudioModal');
+          showToast('รีเซ็ตเป็นหน้าปกเดิมแล้ว');
         });
       }
 
@@ -3530,7 +4140,9 @@
         // Owner Studio Buttons
         on('ownerNewAlbumBtn', 'click', () => openAlbumEditor(null));
         on('galleryNewAlbumBtn', 'click', () => openAlbumEditor(null));
+        on('detailDesignCoverBtn', 'click', () => openCoverStudio(state.activeAlbumId));
         on('detailEditAlbumBtn', 'click', () => openAlbumEditor(state.activeAlbumId));
+        bindCoverStudioEvents();
         on('detailAddPhotoBtn', 'click', () => openPhotoEditor(null));
         on('detailBulkAddBtn', 'click', () => {
           if (!state.isOwner || !getActiveAlbum()) return;
@@ -4121,7 +4733,7 @@
           else if (lbOpen && e.key === '-') setLightboxZoom(state.lbZoom - 0.5);
           else if (lbOpen && e.key === '0') resetLightboxZoom();
           else if (e.key === 'Escape') {
-            ['exportConfigModal', 'ownerSettingsModal', 'bulkAddModal', 'photoEditorModal', 'albumEditorModal', 'ownerLoginModal', 'downloadModal', 'passcodeModal', 'qrAlbumModal', 'lightboxModal'].forEach(closeModal);
+            ['exportConfigModal', 'ownerSettingsModal', 'bulkAddModal', 'photoEditorModal', 'albumEditorModal', 'ownerLoginModal', 'downloadModal', 'passcodeModal', 'qrAlbumModal', 'coverStudioModal', 'lightboxModal'].forEach(closeModal);
           }
         });
 
