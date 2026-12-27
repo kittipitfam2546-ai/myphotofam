@@ -314,7 +314,7 @@
     body:not(.owner-mode) .owner-only { display: none !important; }
     body.owner-mode { padding-top: 54px; }
 
-    /* Lightbox Zoom & Pan */
+    /* Lightbox Zoom, Pan, Slideshow & Fullscreen */
     #lightboxImg {
       transition: transform 0.18s ease-out;
       transform-origin: center center;
@@ -324,6 +324,35 @@
     #lightboxImg.is-zoomed { cursor: grab; }
     #lightboxImg.is-panning { transition: none; cursor: grabbing; }
     #lightboxStage.is-zoomed { touch-action: none; }
+    #lightboxCard:fullscreen,
+    #lightboxCard.is-pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 60;
+    }
+    #lightboxCard:fullscreen #lightboxStage,
+    #lightboxCard.is-pseudo-fullscreen #lightboxStage {
+      flex: 1 1 auto;
+      max-height: none;
+    }
+    #lightboxCard:fullscreen #lightboxImg,
+    #lightboxCard.is-pseudo-fullscreen #lightboxImg {
+      max-height: 82vh;
+    }
+    @keyframes lbSlideProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    #lightboxSlideshowBar.is-running {
+      animation: lbSlideProgress 4s linear forwards;
+    }
 
     @media (max-width: 767px) {
       .mobile-center-text { text-align: center !important; }
@@ -814,14 +843,21 @@
   <div id="lightboxModal" role="dialog" aria-modal="true" aria-hidden="true"
     class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
     <div class="absolute inset-0 bg-black/75 backdrop-blur-md" data-close-modal="lightboxModal"></div>
-    <div class="modal-spring relative z-10 w-full max-w-4xl clay-card rounded-[32px] p-4 sm:p-6 space-y-4">
+    <div id="lightboxCard" class="modal-spring relative z-10 w-full max-w-4xl clay-card rounded-[32px] p-4 sm:p-6 space-y-4">
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
           <p id="lightboxCounter" class="font-mono-tech text-[11px] text-muted"></p>
           <h3 id="lightboxTitle" class="font-serif-editorial text-xl sm:text-2xl font-semibold truncate"></h3>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <div class="clay-recessed rounded-2xl p-1 flex items-center gap-1">
+          <button type="button" id="lightboxSlideshowBtn" aria-label="Slideshow" title="Slideshow (Space)"
+            class="clay-pill px-3 h-9 rounded-2xl inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold">
+            <span id="lightboxSlideshowIcon">▶</span>
+            <span id="lightboxSlideshowLabel" class="hidden sm:inline">สไลด์โชว์</span>
+          </button>
+          <button type="button" id="lightboxFullscreenBtn" aria-label="Fullscreen" title="Fullscreen (F)"
+            class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center cursor-pointer text-sm font-semibold">⛶</button>
+          <div class="clay-recessed rounded-2xl p-1 hidden sm:flex items-center gap-1">
             <button type="button" id="lightboxZoomOutBtn" aria-label="Zoom out"
               class="clay-pill w-7 h-7 rounded-xl flex items-center justify-center cursor-pointer text-sm font-semibold">−</button>
             <button type="button" id="lightboxZoomResetBtn" aria-label="Reset zoom"
@@ -835,6 +871,9 @@
       </div>
 
       <div id="lightboxStage" class="relative clay-recessed rounded-[24px] overflow-hidden flex items-center justify-center bg-black/10 min-h-[260px] max-h-[66vh]">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-transparent z-20 pointer-events-none">
+          <div id="lightboxSlideshowBar" class="h-full w-0 rounded-full" style="background: var(--clay-terracotta);"></div>
+        </div>
         <img id="lightboxImg" src="" alt="" draggable="false" class="max-h-[66vh] w-auto object-contain select-none" />
         <button type="button" id="lightboxPrevBtn" aria-label="Previous"
           class="clay-pill w-10 h-10 rounded-2xl flex items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer text-base">‹</button>
@@ -1499,7 +1538,11 @@
           qrCopyLinkBtn: 'คัดลอกลิงก์',
           qrDownloadBtn: 'ดาวน์โหลด QR Code (.PNG)',
           qrCardHint: 'สแกนเพื่อเปิดอัลบั้มและดาวน์โหลดภาพ',
-          toastQrDownloaded: 'ดาวน์โหลดภาพ QR Code (.PNG) แล้ว'
+          toastQrDownloaded: 'ดาวน์โหลดภาพ QR Code (.PNG) แล้ว',
+          lbSlideshowPlay: 'สไลด์โชว์',
+          lbSlideshowPause: 'หยุดพัก',
+          lbFullscreenEnter: 'เต็มหน้าจอ (F)',
+          lbFullscreenExit: 'ออกจากเต็มหน้าจอ (F)'
         },
         en: {
           navOverview: 'Overview',
@@ -1638,7 +1681,11 @@
           qrCopyLinkBtn: 'Copy Link',
           qrDownloadBtn: 'Download QR Code (.PNG)',
           qrCardHint: 'Scan to open album & download photos',
-          toastQrDownloaded: 'QR Code (.PNG) downloaded'
+          toastQrDownloaded: 'QR Code (.PNG) downloaded',
+          lbSlideshowPlay: 'Slideshow',
+          lbSlideshowPause: 'Pause',
+          lbFullscreenEnter: 'Fullscreen (F)',
+          lbFullscreenExit: 'Exit Fullscreen (F)'
         }
       };
 
@@ -1706,6 +1753,9 @@
         swappedPoses: Boolean(runtimeConfig.swappedPoses),
         pendingAction: null,
         lightboxIndex: -1,
+        lbSlideshowTimer: null,
+        lbSlideshowActive: false,
+        lbFullscreen: false,
         lbZoom: 1,
         lbPanX: 0,
         lbPanY: 0,
@@ -1800,6 +1850,8 @@
         modal.classList.remove('flex');
         modal.setAttribute('aria-hidden', 'true');
         if (id === 'lightboxModal') {
+          stopLightboxSlideshow();
+          exitLightboxFullscreen();
           state.lightboxIndex = -1;
           resetLightboxZoom();
         }
@@ -2419,6 +2471,7 @@
       function setLightboxZoom(nextZoom) {
         const clamped = Math.max(1, Math.min(3, Math.round(nextZoom * 10) / 10));
         state.lbZoom = clamped;
+        if (clamped > 1 && state.lbSlideshowActive) stopLightboxSlideshow();
         if (clamped <= 1) {
           state.lbPanX = 0;
           state.lbPanY = 0;
@@ -2467,6 +2520,93 @@
           : 'clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer';
       }
 
+      function updateLightboxSlideshowBtn() {
+        const btn = $('lightboxSlideshowBtn');
+        const icon = $('lightboxSlideshowIcon');
+        const label = $('lightboxSlideshowLabel');
+        if (!btn) return;
+        if (icon) icon.textContent = state.lbSlideshowActive ? '⏸' : '▶';
+        if (label) label.textContent = state.lbSlideshowActive ? t('lbSlideshowPause') : t('lbSlideshowPlay');
+        btn.className = state.lbSlideshowActive
+          ? 'clay-btn-primary px-3 h-9 rounded-2xl inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold'
+          : 'clay-pill px-3 h-9 rounded-2xl inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold';
+      }
+
+      function restartSlideshowBar() {
+        const bar = $('lightboxSlideshowBar');
+        if (!bar) return;
+        bar.classList.remove('is-running');
+        bar.style.width = '0%';
+        if (!state.lbSlideshowActive) return;
+        void bar.offsetWidth;
+        bar.classList.add('is-running');
+      }
+
+      function startLightboxSlideshow() {
+        const alb = getActiveAlbum();
+        if (!alb || alb.photos.length <= 1) return;
+        stopLightboxSlideshow();
+        state.lbSlideshowActive = true;
+        updateLightboxSlideshowBtn();
+        restartSlideshowBar();
+        state.lbSlideshowTimer = setInterval(() => {
+          stepLightbox(1, true);
+        }, 4000);
+      }
+
+      function stopLightboxSlideshow() {
+        if (state.lbSlideshowTimer) {
+          clearInterval(state.lbSlideshowTimer);
+          state.lbSlideshowTimer = null;
+        }
+        state.lbSlideshowActive = false;
+        updateLightboxSlideshowBtn();
+        restartSlideshowBar();
+      }
+
+      function toggleLightboxSlideshow() {
+        if (state.lbSlideshowActive) stopLightboxSlideshow();
+        else startLightboxSlideshow();
+      }
+
+      function updateLightboxFullscreenBtn() {
+        const btn = $('lightboxFullscreenBtn');
+        const card = $('lightboxCard');
+        const isFs = Boolean(document.fullscreenElement === card || (card && card.classList.contains('is-pseudo-fullscreen')));
+        state.lbFullscreen = isFs;
+        if (!btn) return;
+        btn.textContent = isFs ? '⤡' : '⛶';
+        btn.title = isFs ? t('lbFullscreenExit') : t('lbFullscreenEnter');
+        btn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+      }
+
+      function exitLightboxFullscreen() {
+        const card = $('lightboxCard');
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        if (card) card.classList.remove('is-pseudo-fullscreen');
+        updateLightboxFullscreenBtn();
+      }
+
+      function toggleLightboxFullscreen() {
+        const card = $('lightboxCard');
+        if (!card) return;
+        if (state.lbFullscreen) {
+          exitLightboxFullscreen();
+          return;
+        }
+        if (card.requestFullscreen) {
+          card.requestFullscreen().catch(() => {
+            card.classList.add('is-pseudo-fullscreen');
+            updateLightboxFullscreenBtn();
+          });
+        } else {
+          card.classList.add('is-pseudo-fullscreen');
+          updateLightboxFullscreenBtn();
+        }
+      }
+
       function renderLightbox() {
         const alb = getActiveAlbum();
         if (!alb || !alb.photos[state.lightboxIndex]) return;
@@ -2481,6 +2621,8 @@
         if ($('lightboxCounter')) $('lightboxCounter').textContent = `${alb.code} · ${state.lightboxIndex + 1} / ${alb.photos.length}`;
         updateLightboxFavBtn();
         updateLightboxSelectBtn();
+        updateLightboxSlideshowBtn();
+        updateLightboxFullscreenBtn();
         preloadAdjacentPhotos(alb, state.lightboxIndex);
       }
 
@@ -2492,11 +2634,18 @@
         openModal('lightboxModal');
       }
 
-      function stepLightbox(dir) {
+      function stepLightbox(dir, fromAuto = false) {
         const alb = getActiveAlbum();
         if (!alb || state.lightboxIndex < 0) return;
         state.lightboxIndex = (state.lightboxIndex + dir + alb.photos.length) % alb.photos.length;
         renderLightbox();
+        if (state.lbSlideshowActive) {
+          if (!fromAuto) {
+            clearInterval(state.lbSlideshowTimer);
+            state.lbSlideshowTimer = setInterval(() => stepLightbox(1, true), 4000);
+          }
+          restartSlideshowBar();
+        }
       }
 
       // ==================== PURE-JS QR CODE GENERATOR (ISO/IEC 18004, EC-M, V1-V10) ====================
@@ -3343,9 +3492,12 @@
           requireUnlock(() => downloadPhotosAsZip(alb.photos, `myphoto-${alb.id}-full.zip`));
         });
 
-        // Lightbox Controls + Zoom/Pan + Touch Swipe + Share + Favorite
+        // Lightbox Controls + Slideshow + Fullscreen + Zoom/Pan + Touch Swipe + Share + Favorite
         on('lightboxPrevBtn', 'click', () => stepLightbox(-1));
         on('lightboxNextBtn', 'click', () => stepLightbox(1));
+        on('lightboxSlideshowBtn', 'click', toggleLightboxSlideshow);
+        on('lightboxFullscreenBtn', 'click', toggleLightboxFullscreen);
+        document.addEventListener('fullscreenchange', updateLightboxFullscreenBtn);
         on('lightboxZoomInBtn', 'click', () => setLightboxZoom(state.lbZoom + 0.5));
         on('lightboxZoomOutBtn', 'click', () => setLightboxZoom(state.lbZoom - 0.5));
         on('lightboxZoomResetBtn', 'click', () => resetLightboxZoom());
@@ -3443,6 +3595,8 @@
           const lbOpen = $('lightboxModal') && !$('lightboxModal').classList.contains('hidden');
           if (lbOpen && e.key === 'ArrowLeft') stepLightbox(-1);
           else if (lbOpen && e.key === 'ArrowRight') stepLightbox(1);
+          else if (lbOpen && e.key === ' ') { e.preventDefault(); toggleLightboxSlideshow(); }
+          else if (lbOpen && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); toggleLightboxFullscreen(); }
           else if (lbOpen && (e.key === '+' || e.key === '=')) setLightboxZoom(state.lbZoom + 0.5);
           else if (lbOpen && e.key === '-') setLightboxZoom(state.lbZoom - 0.5);
           else if (lbOpen && e.key === '0') resetLightboxZoom();
