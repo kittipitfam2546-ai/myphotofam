@@ -797,6 +797,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 flex-wrap">
             <span id="albumCountBadge" class="clay-recessed px-3.5 py-1.5 rounded-full font-mono-tech text-xs text-sub">1 อัลบั้ม</span>
+            <button type="button" id="refreshDriveBtn" class="hidden clay-pill px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer" title="รีเฟรชอัลบั้มล่าสุดจาก Google Drive">
+              <span id="refreshDriveIcon" class="inline-block">↻</span>
+              <span>อัปเดตจาก Drive</span>
+            </button>
             <button type="button" id="galleryNewAlbumBtn" class="owner-only clay-btn-primary px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer" data-i18n="ownerNewAlbumBtn">+ สร้างอัลบั้ม</button>
           </div>
           <div class="relative w-full sm:w-72">
@@ -2203,18 +2207,27 @@
         }
 
         grid.innerHTML = filtered.map((alb) => {
-          const cover = alb.cover || (alb.photos && alb.photos[0] && (alb.photos[0].thumb || alb.photos[0].url)) || '';
+          const rawCover = alb.cover || (alb.photos && alb.photos[0] && (alb.photos[0].thumb || alb.photos[0].url)) || '';
+          const isDrive = alb.source === 'drive';
+          const coverIdMatch = isDrive ? rawCover.match(/\/d\/([a-zA-Z0-9_-]+)/) : null;
+          const driveOrigin = isDrive && alb.driveFolderUrl ? alb.driveFolderUrl.split('/drive/')[0] : '';
+          const primaryCover = (coverIdMatch && driveOrigin) ? `${driveOrigin}/thumbnail?sz=w720&id=${coverIdMatch[1]}` : rawCover;
           const photoCount = alb.photos ? alb.photos.length : 0;
+          const countLabel = (isDrive && !alb.lazyLoaded && photoCount === 0) ? 'Google Drive' : `${photoCount} ${t('photosUnit')}`;
           return `
             <article data-open-album="${escapeHtml(alb.id)}" class="clay-card rounded-[30px] p-4 flex flex-col gap-3.5 cursor-pointer group hover:-translate-y-1 relative">
-              <div class="relative clay-recessed rounded-[22px] overflow-hidden aspect-[4/3]">
-                ${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(loc(alb.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />` : ''}
+              <div class="relative clay-recessed ${isDrive ? 'photo-skeleton' : ''} rounded-[22px] overflow-hidden aspect-[4/3]">
+                ${primaryCover
+                  ? (isDrive
+                    ? `<img data-drive-src="${escapeHtml(primaryCover)}" data-drive-fallback="${escapeHtml(rawCover)}" alt="${escapeHtml(loc(alb.title))}" decoding="async" referrerpolicy="no-referrer" class="photo-fade w-full h-full object-cover group-hover:scale-105" />`
+                    : `<img src="${escapeHtml(primaryCover)}" alt="${escapeHtml(loc(alb.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />`)
+                  : ''}
                 <span class="clay-card px-2.5 py-1 rounded-xl font-mono-tech text-[10px] font-semibold absolute top-3 left-3">${escapeHtml(alb.code)}</span>
                 <div class="owner-only flex items-center gap-1.5 absolute top-3 right-3 z-10">
                   <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-8 h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
                   <button type="button" data-delete-album="${escapeHtml(alb.id)}" title="Delete album" class="clay-card w-8 h-8 rounded-xl flex items-center justify-center text-xs text-[var(--clay-danger)] hover:scale-105 cursor-pointer">✕</button>
                 </div>
-                <span class="clay-card px-2.5 py-1 rounded-xl font-mono-tech text-[10px] font-semibold absolute bottom-3 right-3">${photoCount} ${escapeHtml(t('photosUnit'))}</span>
+                <span class="clay-card px-2.5 py-1 rounded-xl font-mono-tech text-[10px] font-semibold absolute bottom-3 right-3">${escapeHtml(countLabel)}</span>
               </div>
               <div class="px-1.5 space-y-1 flex-1">
                 <div class="flex items-center justify-end gap-2 text-[11px] text-muted font-mono-tech">
@@ -2228,6 +2241,41 @@
               </div>
             </article>`;
         }).join('');
+
+        const driveCoverQueue = Array.from(grid.querySelectorAll('img[data-drive-src]'));
+        if (driveCoverQueue.length) {
+          let activeCount = 0;
+          const MAX_CONCURRENT = 5;
+          const pump = () => {
+            while (activeCount < MAX_CONCURRENT && driveCoverQueue.length) {
+              const img = driveCoverQueue.shift();
+              if (!img || !img.isConnected) continue;
+              activeCount++;
+              const primary = img.getAttribute('data-drive-src');
+              const fallback = img.getAttribute('data-drive-fallback');
+              let step = 0;
+              const done = () => {
+                img.classList.add('is-loaded');
+                if (img.parentElement) img.parentElement.classList.remove('photo-skeleton');
+                activeCount--;
+                pump();
+              };
+              img.onload = done;
+              img.onerror = () => {
+                step++;
+                if (step === 1 && fallback && fallback !== primary) {
+                  img.src = fallback;
+                } else if (step === 2 && primary) {
+                  setTimeout(() => { if (img.isConnected) img.src = primary; else done(); }, 900);
+                } else {
+                  done();
+                }
+              };
+              img.src = primary;
+            }
+          };
+          pump();
+        }
 
         grid.querySelectorAll('[data-open-album]').forEach((card) => {
           card.addEventListener('click', () => openAlbum(card.getAttribute('data-open-album')));
@@ -4109,25 +4157,40 @@
 
       async function syncGoogleDriveAlbums(forceRefresh = false) {
         const bridgeUrl = (runtimeConfig.driveBridgeUrl || '').trim();
-        if (!bridgeUrl) return;
+        const refreshBtn = $('refreshDriveBtn');
+        const refreshIcon = $('refreshDriveIcon');
+        if (refreshBtn) refreshBtn.classList.toggle('hidden', !bridgeUrl);
+        if (!bridgeUrl) return false;
+        if (refreshBtn) refreshBtn.disabled = true;
+        if (refreshIcon) refreshIcon.classList.add('animate-spin');
+        let syncedCount = -1;
         try {
           const sep = bridgeUrl.includes('?') ? '&' : '?';
           const endpoint = `${bridgeUrl}${sep}action=albums${forceRefresh ? '&refresh=1' : ''}`;
           const res = await fetch(endpoint);
-          if (!res.ok) return;
-          const data = await res.json();
-          if (!data || !data.ok || !Array.isArray(data.albums)) return;
-          const localOnly = albums.filter((a) => a.source !== 'drive');
-          albums = [...data.albums, ...localOnly];
-          renderAlbums();
-          if (state.activeAlbumId) {
-            const active = getActiveAlbum();
-            if (active && active.source === 'drive' && !active.lazyLoaded) loadDriveAlbumPhotos(active);
-            else renderAlbumDetail();
-          } else {
-            syncFromHash();
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok && Array.isArray(data.albums)) {
+              const localOnly = albums.filter((a) => a.source !== 'drive');
+              albums = [...data.albums, ...localOnly];
+              syncedCount = data.albums.length;
+              renderAlbums();
+              if (state.activeAlbumId) {
+                const active = getActiveAlbum();
+                if (active && active.source === 'drive' && (!active.lazyLoaded || forceRefresh)) loadDriveAlbumPhotos(active, forceRefresh);
+                else renderAlbumDetail();
+              } else {
+                syncFromHash();
+              }
+            }
           }
         } catch {}
+        if (refreshBtn) refreshBtn.disabled = false;
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        if (forceRefresh && syncedCount >= 0) {
+          showToast(state.lang === 'en' ? `Refreshed ${syncedCount} Drive albums` : `อัปเดตอัลบั้มล่าสุดจาก Drive แล้ว (${syncedCount} อัลบั้ม)`);
+        }
+        return syncedCount >= 0;
       }
 
       // ==================== INIT ====================
@@ -4139,6 +4202,7 @@
         syncStandeeImages();
         applyStandeeLayout();
 
+        on('refreshDriveBtn', 'click', () => syncGoogleDriveAlbums(true));
         syncFromHash();
         syncGoogleDriveAlbums();
         const params = new URLSearchParams(window.location.search);
