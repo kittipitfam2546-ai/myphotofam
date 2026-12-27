@@ -327,9 +327,21 @@
     }
     #lightboxImg.is-zoomed { cursor: grab; }
     #lightboxImg.is-panning { transition: none; cursor: grabbing; }
+    #lightboxImg.is-loading-hd { filter: blur(3px); }
     #lightboxStage { touch-action: none; }
     #lightboxCard { transition: transform 0.22s ease, opacity 0.22s ease; }
     #lightboxCard.is-gesturing { transition: none !important; }
+    @keyframes clayShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .photo-skeleton {
+      background: linear-gradient(110deg, var(--clay-surface-2) 25%, var(--clay-surface) 50%, var(--clay-surface-2) 75%);
+      background-size: 200% 100%;
+      animation: clayShimmer 1.4s ease-in-out infinite;
+    }
+    .photo-fade { opacity: 0; transition: opacity 0.3s ease, transform 0.5s ease; }
+    .photo-fade.is-loaded { opacity: 1; }
     #lightboxCard:fullscreen,
     #lightboxCard.is-pseudo-fullscreen {
       position: fixed;
@@ -948,6 +960,7 @@
           <div id="lightboxSlideshowBar" class="h-full w-0 rounded-full" style="background: var(--clay-terracotta);"></div>
         </div>
         <img id="lightboxImg" src="" alt="" draggable="false" class="max-h-[58vh] w-auto object-contain select-none" />
+        <span id="lightboxLoadingBadge" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 clay-card px-2.5 py-1 rounded-full font-mono-tech text-[10px] text-sub pointer-events-none">Loading HD…</span>
         <button type="button" id="lightboxPrevBtn" aria-label="Previous"
           class="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer text-base">‹</button>
         <button type="button" id="lightboxNextBtn" aria-label="Next"
@@ -2369,9 +2382,10 @@
           const isCover = alb.cover === photo.url || (photo.thumb && alb.cover === photo.thumb);
           return `
             <div data-photo-idx="${idx}" class="clay-card ${isCompact ? 'rounded-[14px] sm:rounded-[20px] p-1 sm:p-2 sm:space-y-2' : 'rounded-[20px] sm:rounded-[28px] p-2 sm:p-3.5 space-y-2 sm:space-y-3'} cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
-              <div class="relative clay-recessed ${isCompact ? 'rounded-[11px] sm:rounded-[14px] aspect-square sm:aspect-[4/3]' : 'rounded-[14px] sm:rounded-[20px] aspect-[4/3]'} overflow-hidden">
+              <div class="relative clay-recessed photo-skeleton ${isCompact ? 'rounded-[11px] sm:rounded-[14px] aspect-square sm:aspect-[4/3]' : 'rounded-[14px] sm:rounded-[20px] aspect-[4/3]'} overflow-hidden">
                 <img src="${escapeHtml(photo.thumb || photo.url)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy" decoding="async"
-                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  onload="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" onerror="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')"
+                  class="photo-fade w-full h-full object-cover group-hover:scale-105" />
                 <button type="button" data-select-photo="${escapeHtml(photo.id)}" aria-label="Select photo"
                   class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity ${isCompact ? 'w-6 h-6 sm:w-7 sm:h-7 top-1.5 right-1.5 sm:top-2 sm:right-2 text-[10px] sm:text-xs' : 'w-7 h-7 sm:w-8 sm:h-8 top-2 right-2 sm:top-3 sm:right-3 text-xs'} rounded-full absolute flex items-center justify-center font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
                   ✓
@@ -2805,9 +2819,34 @@
         if (!alb || !alb.photos[state.lightboxIndex]) return;
         const photo = alb.photos[state.lightboxIndex];
         resetLightboxZoom();
-        if ($('lightboxImg')) {
-          $('lightboxImg').src = photo.url;
-          $('lightboxImg').alt = loc(photo.title);
+        const lbImg = $('lightboxImg');
+        const lbBadge = $('lightboxLoadingBadge');
+        const loadToken = (state.lbLoadToken = (state.lbLoadToken || 0) + 1);
+        if (lbImg) {
+          lbImg.alt = loc(photo.title);
+          if (photo.thumb && photo.thumb !== photo.url) {
+            lbImg.src = photo.thumb;
+            lbImg.classList.add('is-loading-hd');
+            if (lbBadge) lbBadge.classList.remove('hidden');
+            const hd = new Image();
+            hd.decoding = 'async';
+            hd.onload = () => {
+              if (state.lbLoadToken !== loadToken) return;
+              lbImg.src = photo.url;
+              lbImg.classList.remove('is-loading-hd');
+              if (lbBadge) lbBadge.classList.add('hidden');
+            };
+            hd.onerror = () => {
+              if (state.lbLoadToken !== loadToken) return;
+              lbImg.classList.remove('is-loading-hd');
+              if (lbBadge) lbBadge.classList.add('hidden');
+            };
+            hd.src = photo.url;
+          } else {
+            lbImg.classList.remove('is-loading-hd');
+            if (lbBadge) lbBadge.classList.add('hidden');
+            lbImg.src = photo.url;
+          }
         }
         if ($('lightboxTitle')) $('lightboxTitle').textContent = loc(photo.title);
         if ($('lightboxCamera')) $('lightboxCamera').textContent = photo.camera || '';
