@@ -813,6 +813,11 @@
               <button type="button" id="filterAllPhotosBtn" class="clay-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">ทั้งหมด</button>
               <button type="button" id="filterFavPhotosBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer">♥ รูปโปรด (0)</button>
             </div>
+            <div class="clay-recessed rounded-2xl p-1 inline-flex items-center gap-1">
+              <button type="button" id="gridDensityCozyBtn" aria-label="Large grid" class="clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="gridCozy">ใหญ่</button>
+              <button type="button" id="gridDensityCompactBtn" aria-label="Compact grid" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer" data-i18n="gridCompact">กะทัดรัด</button>
+            </div>
+            <button type="button" id="photoSortBtn" class="clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">↓ แรก→ท้าย</button>
             <button type="button" id="downloadFavoritesBtn" class="hidden clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" style="color: var(--clay-danger);" data-i18n="downloadFavoritesBtn">
               ♥ ดาวน์โหลดรูปโปรด (.ZIP)
             </button>
@@ -1400,6 +1405,7 @@
       const CONFIG_STORAGE_KEY = 'myphoto_site_config_v1';
       const ALBUMS_STORAGE_KEY = 'myphoto_albums_v3';
       const FAVORITES_STORAGE_KEY = 'myphoto_favorites_v1';
+      const GRID_DENSITY_STORAGE_KEY = 'myphoto_grid_density_v1';
       const LANG_STORAGE_KEY = 'myphoto_lang_v1';
       const THEME_STORAGE_KEY = 'myphoto_theme_v1';
 
@@ -1571,7 +1577,11 @@
           lbSlideshowPlay: 'สไลด์โชว์',
           lbSlideshowPause: 'หยุดพัก',
           lbFullscreenEnter: 'เต็มหน้าจอ (F)',
-          lbFullscreenExit: 'ออกจากเต็มหน้าจอ (F)'
+          lbFullscreenExit: 'ออกจากเต็มหน้าจอ (F)',
+          gridCozy: 'ใหญ่',
+          gridCompact: 'กะทัดรัด',
+          sortAsc: '↓ แรก→ท้าย',
+          sortDesc: '↑ ท้าย→แรก'
         },
         en: {
           navOverview: 'Overview',
@@ -1714,7 +1724,11 @@
           lbSlideshowPlay: 'Slideshow',
           lbSlideshowPause: 'Pause',
           lbFullscreenEnter: 'Fullscreen (F)',
-          lbFullscreenExit: 'Exit Fullscreen (F)'
+          lbFullscreenExit: 'Exit Fullscreen (F)',
+          gridCozy: 'Large',
+          gridCompact: 'Compact',
+          sortAsc: '↓ First→Last',
+          sortDesc: '↑ Last→First'
         }
       };
 
@@ -1774,6 +1788,8 @@
         activeAlbumId: null,
         albumSearch: '',
         showFavoritesOnly: false,
+        gridDensity: safeGet(localStorage, GRID_DENSITY_STORAGE_KEY, 'cozy') === 'compact' ? 'compact' : 'cozy',
+        photoSort: 'asc',
         favorites: loadFavorites(),
         selectMode: false,
         selectedIds: new Set(),
@@ -2267,6 +2283,21 @@
             ? 'clay-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer'
             : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer';
         }
+        const isCompact = state.gridDensity === 'compact';
+        if ($('gridDensityCozyBtn') && $('gridDensityCompactBtn')) {
+          $('gridDensityCozyBtn').className = !isCompact
+            ? 'clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer';
+          $('gridDensityCompactBtn').className = isCompact
+            ? 'clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer';
+        }
+        if ($('photoSortBtn')) {
+          $('photoSortBtn').textContent = state.photoSort === 'desc' ? t('sortDesc') : t('sortAsc');
+        }
+        grid.className = isCompact
+          ? 'photos-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5'
+          : 'photos-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
         if ($('downloadFavoritesBtn')) {
           $('downloadFavoritesBtn').classList.toggle('hidden', favCount === 0);
         }
@@ -2279,6 +2310,7 @@
         const displayEntries = alb.photos
           .map((photo, idx) => ({ photo, idx }))
           .filter(({ photo }) => !state.showFavoritesOnly || isPhotoFavorited(alb.id, photo.id));
+        if (state.photoSort === 'desc') displayEntries.reverse();
 
         if (!displayEntries.length) {
           grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center space-y-3"><p class="text-sm text-sub">${escapeHtml(t('emptyFavorites'))}</p><button type="button" id="emptyShowAllBtn" class="clay-pill px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${escapeHtml(t('showAllPhotosBtn'))}</button></div>`;
@@ -2291,25 +2323,25 @@
           const isFav = isPhotoFavorited(alb.id, photo.id);
           const isCover = alb.cover === photo.url || (photo.thumb && alb.cover === photo.thumb);
           return `
-            <div data-photo-idx="${idx}" class="clay-card rounded-[28px] p-3.5 space-y-3 cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
-              <div class="relative clay-recessed rounded-[20px] overflow-hidden aspect-[4/3]">
+            <div data-photo-idx="${idx}" class="clay-card ${isCompact ? 'rounded-[20px] p-2 space-y-2' : 'rounded-[28px] p-3.5 space-y-3'} cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
+              <div class="relative clay-recessed ${isCompact ? 'rounded-[14px]' : 'rounded-[20px]'} overflow-hidden aspect-[4/3]">
                 <img src="${escapeHtml(photo.thumb || photo.url)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy" decoding="async"
                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <button type="button" data-select-photo="${escapeHtml(photo.id)}" aria-label="Select photo"
-                  class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity w-8 h-8 rounded-full absolute top-3 right-3 flex items-center justify-center text-xs font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
+                  class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity ${isCompact ? 'w-7 h-7 top-2 right-2' : 'w-8 h-8 top-3 right-3'} rounded-full absolute flex items-center justify-center text-xs font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
                   ✓
                 </button>
                 <button type="button" data-fav-photo="${escapeHtml(photo.id)}" aria-label="Favorite photo" aria-pressed="${isFav ? 'true' : 'false'}"
-                  class="${isFav ? 'opacity-100' : 'opacity-85 sm:opacity-0 sm:group-hover:opacity-100'} transition-all w-8 h-8 rounded-full absolute bottom-3 right-3 flex items-center justify-center text-sm shadow cursor-pointer clay-card hover:scale-110"
+                  class="${isFav ? 'opacity-100' : 'opacity-85 sm:opacity-0 sm:group-hover:opacity-100'} transition-all ${isCompact ? 'w-7 h-7 bottom-2 right-2 text-xs' : 'w-8 h-8 bottom-3 right-3 text-sm'} rounded-full absolute flex items-center justify-center shadow cursor-pointer clay-card hover:scale-110"
                   style="color: ${isFav ? 'var(--clay-danger)' : 'var(--clay-text-muted)'};">
                   ${isFav ? '♥' : '♡'}
                 </button>
-                ${isCover ? `<span class="owner-only clay-card px-2 py-0.5 rounded-lg font-mono-tech text-[9px] font-semibold absolute top-3 left-3">COVER</span>` : ''}
+                ${isCover ? `<span class="owner-only clay-card px-2 py-0.5 rounded-lg font-mono-tech text-[9px] font-semibold absolute top-2.5 left-2.5">COVER</span>` : ''}
               </div>
-              <div class="px-1.5 flex items-center justify-between gap-2">
+              <div class="px-1 flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <h4 class="text-sm font-semibold truncate">${escapeHtml(loc(photo.title))}</h4>
-                  <p class="font-mono-tech text-[10px] text-muted truncate">${escapeHtml(photo.camera || '')}</p>
+                  <h4 class="${isCompact ? 'text-xs' : 'text-sm'} font-semibold truncate">${escapeHtml(loc(photo.title))}</h4>
+                  ${isCompact ? '' : `<p class="font-mono-tech text-[10px] text-muted truncate">${escapeHtml(photo.camera || '')}</p>`}
                 </div>
                 <div class="owner-only flex items-center gap-1 shrink-0">
                   <button type="button" data-move-photo="${idx}" data-dir="-1" title="Move left" ${idx === 0 ? 'disabled' : ''} class="clay-pill w-7 h-7 rounded-lg text-[11px] flex items-center justify-center cursor-pointer disabled:opacity-30">‹</button>
@@ -3539,6 +3571,20 @@
         });
         on('filterFavPhotosBtn', 'click', () => {
           state.showFavoritesOnly = true;
+          renderAlbumDetail();
+        });
+        on('gridDensityCozyBtn', 'click', () => {
+          state.gridDensity = 'cozy';
+          safeSet(localStorage, GRID_DENSITY_STORAGE_KEY, 'cozy');
+          renderAlbumDetail();
+        });
+        on('gridDensityCompactBtn', 'click', () => {
+          state.gridDensity = 'compact';
+          safeSet(localStorage, GRID_DENSITY_STORAGE_KEY, 'compact');
+          renderAlbumDetail();
+        });
+        on('photoSortBtn', 'click', () => {
+          state.photoSort = state.photoSort === 'desc' ? 'asc' : 'desc';
           renderAlbumDetail();
         });
         on('downloadFavoritesBtn', 'click', () => {
