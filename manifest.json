@@ -1,6 +1,6 @@
 {
-  "name": "my photo — Photo Archive",
-  "short_name": "my photo",
+  "name": "my photo fam — Photo Archive",
+  "short_name": "my photo fam",
   "description": "คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)",
   "start_url": "./",
   "scope": "./",
@@ -10,15 +10,15 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "assets/standee-hero.png",
+      "src": "assets/my-photo-fam-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/standee-hero.webp",
+      "src": "assets/my-photo-fam-emblem-transparent.png",
       "sizes": "512x512",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
