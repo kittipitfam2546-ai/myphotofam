@@ -1793,7 +1793,9 @@
           const raw = safeGet(localStorage, CONFIG_STORAGE_KEY, null);
           if (raw) {
             const parsed = JSON.parse(raw);
-            return { ...JSON.parse(JSON.stringify(SITE_CONFIG)), ...parsed };
+            const merged = { ...JSON.parse(JSON.stringify(SITE_CONFIG)), ...parsed };
+            if (!merged.driveBridgeUrl && SITE_CONFIG.driveBridgeUrl) merged.driveBridgeUrl = SITE_CONFIG.driveBridgeUrl;
+            return merged;
           }
         } catch {}
         return JSON.parse(JSON.stringify(SITE_CONFIG));
