@@ -1447,6 +1447,7 @@
           en: ''
         },
         swappedPoses: false,
+        driveBridgeUrl: '',
         standeeLayout: {
           main: { scale: 100, rot: 1, x: 0, y: 0 },
           sub: { scale: 106, rot: -3, x: 0, y: 2 }
@@ -3266,6 +3267,11 @@
       }
 
       async function downloadSinglePhoto(photo) {
+        if (photo && photo.downloadUrl) {
+          window.open(photo.downloadUrl, '_blank', 'noopener');
+          showToast(t('toastDownloadDone'));
+          return;
+        }
         try {
           const res = await fetch(photo.url);
           if (!res.ok) throw new Error('HTTP error');
@@ -3279,7 +3285,7 @@
           setTimeout(() => URL.revokeObjectURL(a.href), 1500);
           showToast(t('toastDownloadDone'));
         } catch {
-          window.open(photo.url, '_blank');
+          window.open(photo.url, '_blank', 'noopener');
         }
       }
 
@@ -3736,6 +3742,10 @@
         on('downloadAlbumAllBtn', 'click', () => {
           const alb = getActiveAlbum();
           if (!alb || !alb.photos.length) return;
+          if (alb.source === 'drive' && alb.driveFolderUrl) {
+            requireUnlock(() => window.open(alb.driveFolderUrl, '_blank', 'noopener'));
+            return;
+          }
           requireUnlock(() => downloadPhotosAsZip(alb.photos, `myphoto-${alb.id}-full.zip`));
         });
 
@@ -4007,6 +4017,24 @@
         }
       }
 
+      async function syncGoogleDriveAlbums(forceRefresh = false) {
+        const bridgeUrl = (runtimeConfig.driveBridgeUrl || '').trim();
+        if (!bridgeUrl) return;
+        try {
+          const sep = bridgeUrl.includes('?') ? '&' : '?';
+          const endpoint = forceRefresh ? `${bridgeUrl}${sep}refresh=1` : bridgeUrl;
+          const res = await fetch(endpoint);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !data.ok || !Array.isArray(data.albums)) return;
+          const localOnly = albums.filter((a) => a.source !== 'drive');
+          albums = [...data.albums, ...localOnly];
+          renderAlbums();
+          if (state.activeAlbumId) renderAlbumDetail();
+          else syncFromHash();
+        } catch {}
+      }
+
       // ==================== INIT ====================
       document.addEventListener('DOMContentLoaded', () => {
         applyTheme();
@@ -4017,6 +4045,7 @@
         applyStandeeLayout();
 
         syncFromHash();
+        syncGoogleDriveAlbums();
         const params = new URLSearchParams(window.location.search);
         if (params.get('admin') === '1' && !state.isOwner) openOwnerLogin();
       });
