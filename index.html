@@ -353,6 +353,33 @@
     #lightboxSlideshowBar.is-running {
       animation: lbSlideProgress 4s linear forwards;
     }
+    #lightboxFilmstrip {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-behavior: smooth;
+    }
+    #lightboxFilmstrip::-webkit-scrollbar { display: none; }
+    .lb-film-thumb {
+      position: relative;
+      flex: 0 0 auto;
+      width: 54px;
+      height: 40px;
+      border-radius: 12px;
+      overflow: hidden;
+      opacity: 0.56;
+      border: 2px solid transparent;
+      transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .lb-film-thumb { width: 64px; height: 46px; }
+    }
+    .lb-film-thumb:hover { opacity: 0.88; }
+    .lb-film-thumb.is-active {
+      opacity: 1;
+      border-color: var(--clay-terracotta);
+      transform: scale(1.06);
+    }
 
     @media (max-width: 767px) {
       .mobile-center-text { text-align: center !important; }
@@ -870,16 +897,18 @@
         </div>
       </div>
 
-      <div id="lightboxStage" class="relative clay-recessed rounded-[24px] overflow-hidden flex items-center justify-center bg-black/10 min-h-[260px] max-h-[66vh]">
+      <div id="lightboxStage" class="relative clay-recessed rounded-[24px] overflow-hidden flex items-center justify-center bg-black/10 min-h-[240px] max-h-[58vh]">
         <div class="absolute top-0 left-0 right-0 h-1 bg-transparent z-20 pointer-events-none">
           <div id="lightboxSlideshowBar" class="h-full w-0 rounded-full" style="background: var(--clay-terracotta);"></div>
         </div>
-        <img id="lightboxImg" src="" alt="" draggable="false" class="max-h-[66vh] w-auto object-contain select-none" />
+        <img id="lightboxImg" src="" alt="" draggable="false" class="max-h-[58vh] w-auto object-contain select-none" />
         <button type="button" id="lightboxPrevBtn" aria-label="Previous"
           class="clay-pill w-10 h-10 rounded-2xl flex items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer text-base">‹</button>
         <button type="button" id="lightboxNextBtn" aria-label="Next"
           class="clay-pill w-10 h-10 rounded-2xl flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer text-base">›</button>
       </div>
+
+      <div id="lightboxFilmstrip" class="clay-recessed rounded-2xl p-2 flex items-center gap-2 overflow-x-auto" aria-label="Album thumbnails"></div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span id="lightboxCamera" class="clay-recessed px-3.5 py-1.5 rounded-xl font-mono-tech text-xs text-sub"></span>
@@ -1753,6 +1782,7 @@
         swappedPoses: Boolean(runtimeConfig.swappedPoses),
         pendingAction: null,
         lightboxIndex: -1,
+        lbFilmstripKey: '',
         lbSlideshowTimer: null,
         lbSlideshowActive: false,
         lbFullscreen: false,
@@ -1810,7 +1840,10 @@
         else state.favorites.add(key);
         saveFavorites();
         if (state.activeAlbumId === albumId) renderAlbumDetail();
-        if (state.lightboxIndex >= 0) updateLightboxFavBtn();
+        if (state.lightboxIndex >= 0) {
+          updateLightboxFavBtn();
+          syncLightboxFilmstrip();
+        }
       }
 
       // ==================== DOM HELPERS ====================
@@ -2345,7 +2378,10 @@
         if (state.selectedIds.has(photoId)) state.selectedIds.delete(photoId);
         else state.selectedIds.add(photoId);
         renderAlbumDetail();
-        if (state.lightboxIndex >= 0) updateLightboxSelectBtn();
+        if (state.lightboxIndex >= 0) {
+          updateLightboxSelectBtn();
+          syncLightboxFilmstrip();
+        }
         updateSelectionDock();
       }
 
@@ -2607,6 +2643,57 @@
         }
       }
 
+      function ensureLightboxFilmstrip(alb) {
+        const strip = $('lightboxFilmstrip');
+        if (!strip || !alb) return;
+        const key = `${alb.id}:${alb.photos.length}:${alb.photos.map((p) => p.id).join(',')}`;
+        if (state.lbFilmstripKey === key) return;
+        state.lbFilmstripKey = key;
+        strip.classList.toggle('hidden', alb.photos.length <= 1);
+        strip.innerHTML = alb.photos.map((p, idx) => `
+          <button type="button" data-film-idx="${idx}" aria-label="${escapeHtml(loc(p.title))}" class="lb-film-thumb">
+            <img src="${escapeHtml(p.thumb || p.url)}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover pointer-events-none" />
+            <span data-film-fav="${escapeHtml(p.id)}" class="hidden absolute top-0.5 right-0.5 w-2 h-2 rounded-full" style="background: var(--clay-danger);"></span>
+            <span data-film-sel="${escapeHtml(p.id)}" class="hidden absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full" style="background: var(--clay-terracotta);"></span>
+          </button>`).join('');
+        strip.querySelectorAll('[data-film-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-film-idx'));
+            if (Number.isNaN(idx) || idx === state.lightboxIndex) return;
+            state.lightboxIndex = idx;
+            renderLightbox();
+            if (state.lbSlideshowActive) {
+              clearInterval(state.lbSlideshowTimer);
+              state.lbSlideshowTimer = setInterval(() => stepLightbox(1, true), 4000);
+              restartSlideshowBar();
+            }
+          });
+        });
+      }
+
+      function syncLightboxFilmstrip() {
+        const alb = getActiveAlbum();
+        const strip = $('lightboxFilmstrip');
+        if (!alb || !strip) return;
+        ensureLightboxFilmstrip(alb);
+        const buttons = strip.querySelectorAll('[data-film-idx]');
+        buttons.forEach((btn) => {
+          const idx = Number(btn.getAttribute('data-film-idx'));
+          const photo = alb.photos[idx];
+          const isActive = idx === state.lightboxIndex;
+          btn.classList.toggle('is-active', isActive);
+          if (photo) {
+            const favDot = btn.querySelector('[data-film-fav]');
+            const selDot = btn.querySelector('[data-film-sel]');
+            if (favDot) favDot.classList.toggle('hidden', !isPhotoFavorited(alb.id, photo.id));
+            if (selDot) selDot.classList.toggle('hidden', !state.selectedIds.has(photo.id));
+          }
+          if (isActive) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+      }
+
       function renderLightbox() {
         const alb = getActiveAlbum();
         if (!alb || !alb.photos[state.lightboxIndex]) return;
@@ -2623,6 +2710,7 @@
         updateLightboxSelectBtn();
         updateLightboxSlideshowBtn();
         updateLightboxFullscreenBtn();
+        syncLightboxFilmstrip();
         preloadAdjacentPhotos(alb, state.lightboxIndex);
       }
 
