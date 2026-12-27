@@ -2871,12 +2871,17 @@
         if (state.lbFilmstripKey === key) return;
         state.lbFilmstripKey = key;
         strip.classList.toggle('hidden', alb.photos.length <= 1);
-        strip.innerHTML = alb.photos.map((p, idx) => `
+        strip.innerHTML = alb.photos.map((p, idx) => {
+          const driveMini = p.downloadUrl ? p.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w240&id=') : '';
+          const filmSrc = driveMini || p.thumb || p.url;
+          const fallbackSrc = driveMini ? (p.thumb || p.url) : '';
+          return `
           <button type="button" data-film-idx="${idx}" aria-label="${escapeHtml(loc(p.title))}" class="lb-film-thumb">
-            <img src="${escapeHtml(p.thumb || p.url)}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover pointer-events-none" />
+            <img src="${escapeHtml(filmSrc)}" ${fallbackSrc ? `data-fallback="${escapeHtml(fallbackSrc)}" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}"` : ''} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover pointer-events-none" />
             <span data-film-fav="${escapeHtml(p.id)}" class="hidden absolute top-0.5 right-0.5 w-2 h-2 rounded-full" style="background: var(--clay-danger);"></span>
             <span data-film-sel="${escapeHtml(p.id)}" class="hidden absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full" style="background: var(--clay-terracotta);"></span>
-          </button>`).join('');
+          </button>`;
+        }).join('');
         strip.querySelectorAll('[data-film-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.getAttribute('data-film-idx'));
@@ -3812,11 +3817,21 @@
           state.photoSort = state.photoSort === 'desc' ? 'asc' : 'desc';
           renderAlbumDetail();
         });
+        const openDriveAlbumDownload = (alb) => {
+          showToast(state.lang === 'en'
+            ? 'Opening Google Drive folder to download multiple photos…'
+            : 'กำลังเปิดโฟลเดอร์ Google Drive เพื่อดาวน์โหลดหลายรูปความชัดเต็มครับ');
+          window.open(alb.driveFolderUrl, '_blank', 'noopener');
+        };
         on('downloadFavoritesBtn', 'click', () => {
           const alb = getActiveAlbum();
           if (!alb) return;
           const favs = getAlbumFavoritePhotos(alb);
           if (!favs.length) return;
+          if (alb.source === 'drive' && alb.driveFolderUrl) {
+            requireUnlock(() => openDriveAlbumDownload(alb));
+            return;
+          }
           requireUnlock(() => downloadPhotosAsZip(favs, `myphoto-${alb.id}-favorites.zip`));
         });
         on('toggleSelectModeBtn', 'click', () => {
@@ -3843,13 +3858,17 @@
           if (!alb) return;
           const chosen = alb.photos.filter((p) => state.selectedIds.has(p.id));
           if (!chosen.length) return;
+          if (alb.source === 'drive' && alb.driveFolderUrl) {
+            requireUnlock(() => openDriveAlbumDownload(alb));
+            return;
+          }
           requireUnlock(() => downloadPhotosAsZip(chosen, `myphoto-${alb.id}-selected.zip`));
         });
         on('downloadAlbumAllBtn', 'click', () => {
           const alb = getActiveAlbum();
           if (!alb || !alb.photos.length) return;
           if (alb.source === 'drive' && alb.driveFolderUrl) {
-            requireUnlock(() => window.open(alb.driveFolderUrl, '_blank', 'noopener'));
+            requireUnlock(() => openDriveAlbumDownload(alb));
             return;
           }
           requireUnlock(() => downloadPhotosAsZip(alb.photos, `myphoto-${alb.id}-full.zip`));
