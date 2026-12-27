@@ -735,6 +735,15 @@
                 </svg>
                 <span data-i18n="shareAlbumBtn">แชร์อัลบั้ม</span>
               </button>
+              <button type="button" id="detailQrAlbumBtn" class="clay-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2" />
+                </svg>
+                <span data-i18n="qrAlbumBtn">QR Code</span>
+              </button>
               <button type="button" id="detailEditAlbumBtn" class="owner-only clay-pill px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="editAlbumBtn">
                 ✎ แก้ไขอัลบั้ม
               </button>
@@ -852,6 +861,29 @@
             ดาวน์โหลดภาพนี้ (Full-Res)
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ALBUM QR CODE MODAL ==================== -->
+  <div id="qrAlbumModal" role="dialog" aria-modal="true" aria-hidden="true"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-modal="qrAlbumModal"></div>
+    <div class="modal-spring relative z-10 w-full max-w-md clay-card rounded-[32px] p-6 sm:p-7 space-y-4 text-center">
+      <button type="button" data-close-modal="qrAlbumModal" aria-label="Close"
+        class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
+      <div class="space-y-1 pr-6 pl-6">
+        <p class="font-mono-tech text-[10px] uppercase tracking-widest text-muted" data-i18n="qrModalEyebrow">สแกนเพื่อเปิดอัลบั้ม</p>
+        <h3 id="qrAlbumTitle" class="font-serif-editorial text-2xl font-semibold"></h3>
+        <p id="qrAlbumMeta" class="font-mono-tech text-[11px] text-sub"></p>
+      </div>
+      <div class="clay-recessed rounded-[26px] p-3 flex items-center justify-center">
+        <canvas id="qrAlbumCanvas" width="760" height="920" class="w-full max-w-[290px] h-auto rounded-[20px] shadow-sm"></canvas>
+      </div>
+      <p id="qrAlbumUrl" class="clay-recessed px-3.5 py-2 rounded-xl font-mono-tech text-[11px] text-sub truncate select-all"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" id="qrCopyUrlBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrCopyLinkBtn">คัดลอกลิงก์</button>
+        <button type="button" id="qrDownloadBtn" class="clay-btn-primary px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrDownloadBtn">ดาวน์โหลด QR Code (.PNG)</button>
       </div>
     </div>
   </div>
@@ -1461,7 +1493,13 @@
           emptyFavorites: 'ยังไม่มีรูปโปรดในอัลบั้มนี้ — กดปุ่ม ♥ บนรูปที่ชอบเพื่อคัดเก็บไว้ได้เลย',
           showAllPhotosBtn: 'ดูรูปทั้งหมด',
           lbFavAdd: '♡ รูปโปรด',
-          lbFavRemove: '♥ ถูกใจแล้ว'
+          lbFavRemove: '♥ ถูกใจแล้ว',
+          qrAlbumBtn: 'QR Code',
+          qrModalEyebrow: 'สแกนเพื่อเปิดอัลบั้ม',
+          qrCopyLinkBtn: 'คัดลอกลิงก์',
+          qrDownloadBtn: 'ดาวน์โหลด QR Code (.PNG)',
+          qrCardHint: 'สแกนเพื่อเปิดอัลบั้มและดาวน์โหลดภาพ',
+          toastQrDownloaded: 'ดาวน์โหลดภาพ QR Code (.PNG) แล้ว'
         },
         en: {
           navOverview: 'Overview',
@@ -1594,7 +1632,13 @@
           emptyFavorites: 'No favorite photos in this album yet — tap ♥ on photos you like.',
           showAllPhotosBtn: 'Show all photos',
           lbFavAdd: '♡ Favorite',
-          lbFavRemove: '♥ Favorited'
+          lbFavRemove: '♥ Favorited',
+          qrAlbumBtn: 'QR Code',
+          qrModalEyebrow: 'SCAN TO OPEN ALBUM',
+          qrCopyLinkBtn: 'Copy Link',
+          qrDownloadBtn: 'Download QR Code (.PNG)',
+          qrCardHint: 'Scan to open album & download photos',
+          toastQrDownloaded: 'QR Code (.PNG) downloaded'
         }
       };
 
@@ -2455,6 +2499,385 @@
         renderLightbox();
       }
 
+      // ==================== PURE-JS QR CODE GENERATOR (ISO/IEC 18004, EC-M, V1-V10) ====================
+      const SimpleQR = (() => {
+        const VERSIONS = [
+          null,
+          { size: 21, align: [], blocks: [[1, 16, 10]] },
+          { size: 25, align: [6, 18], blocks: [[1, 28, 16]] },
+          { size: 29, align: [6, 22], blocks: [[1, 44, 26]] },
+          { size: 33, align: [6, 26], blocks: [[2, 32, 18]] },
+          { size: 37, align: [6, 30], blocks: [[2, 43, 24]] },
+          { size: 41, align: [6, 34], blocks: [[4, 27, 16]] },
+          { size: 45, align: [6, 22, 38], blocks: [[4, 31, 18]] },
+          { size: 49, align: [6, 24, 42], blocks: [[2, 38, 22], [2, 39, 22]] },
+          { size: 53, align: [6, 26, 46], blocks: [[3, 36, 22], [2, 37, 22]] },
+          { size: 57, align: [6, 28, 50], blocks: [[4, 43, 26], [1, 44, 26]] }
+        ];
+
+        const GF_EXP = new Uint8Array(512);
+        const GF_LOG = new Uint8Array(256);
+        for (let i = 0, x = 1; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 256) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+        function gfMul(a, b) {
+          return a === 0 || b === 0 ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+        }
+
+        function rsGenerator(ecLen) {
+          let poly = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const factor = GF_EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], factor);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsEncode(data, ecLen) {
+          const gen = rsGenerator(ecLen);
+          const rem = new Uint8Array(ecLen);
+          for (let i = 0; i < data.length; i++) {
+            const factor = data[i] ^ rem[0];
+            rem.copyWithin(0, 1);
+            rem[ecLen - 1] = 0;
+            for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+          }
+          return rem;
+        }
+
+        function bchCode(val, poly, bits) {
+          let d = val << bits;
+          for (let shift = 5; shift >= 0; shift--) {
+            if (d & (1 << (bits + shift))) d ^= poly << shift;
+          }
+          return (val << bits) | d;
+        }
+
+        function maskFn(mask, r, c) {
+          switch (mask) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          }
+        }
+
+        function penaltyScore(grid, size) {
+          let score = 0;
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (grid[r][c] === grid[r][c - 1]) run++;
+              else { if (run >= 5) score += run - 2; run = 1; }
+            }
+            if (run >= 5) score += run - 2;
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (grid[r][c] === grid[r - 1][c]) run++;
+              else { if (run >= 5) score += run - 2; run = 1; }
+            }
+            if (run >= 5) score += run - 2;
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = grid[r][c];
+              if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) score += 3;
+            }
+          }
+          return score;
+        }
+
+        function encode(text) {
+          const bytes = new TextEncoder().encode(String(text || ''));
+          let ver = 0;
+          let totalDataCw = 0;
+          for (let v = 1; v < VERSIONS.length; v++) {
+            const cap = VERSIONS[v].blocks.reduce((sum, [cnt, dc]) => sum + cnt * dc, 0);
+            const headerBits = 4 + (v < 10 ? 8 : 16);
+            if (bytes.length * 8 + headerBits <= cap * 8) {
+              ver = v;
+              totalDataCw = cap;
+              break;
+            }
+          }
+          if (!ver) throw new Error('URL too long for QR Code');
+          const spec = VERSIONS[ver];
+          const size = spec.size;
+
+          const bits = [];
+          const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, ver < 10 ? 8 : 16);
+          for (const b of bytes) pushBits(b, 8);
+          const maxBits = totalDataCw * 8;
+          pushBits(0, Math.min(4, maxBits - bits.length));
+          while (bits.length % 8 !== 0) bits.push(0);
+          const dataCw = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let byte = 0;
+            for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+            dataCw.push(byte);
+          }
+          let padToggle = true;
+          while (dataCw.length < totalDataCw) {
+            dataCw.push(padToggle ? 0xec : 0x11);
+            padToggle = !padToggle;
+          }
+
+          const dataBlocks = [];
+          const ecBlocks = [];
+          let offset = 0;
+          for (const [cnt, dc, ec] of spec.blocks) {
+            for (let b = 0; b < cnt; b++) {
+              const slice = dataCw.slice(offset, offset + dc);
+              offset += dc;
+              dataBlocks.push(slice);
+              ecBlocks.push(rsEncode(slice, ec));
+            }
+          }
+          const codewords = [];
+          const maxDc = Math.max(...dataBlocks.map((b) => b.length));
+          for (let i = 0; i < maxDc; i++) {
+            for (const blk of dataBlocks) if (i < blk.length) codewords.push(blk[i]);
+          }
+          const maxEc = ecBlocks[0].length;
+          for (let i = 0; i < maxEc; i++) {
+            for (const blk of ecBlocks) if (i < blk.length) codewords.push(blk[i]);
+          }
+
+          const base = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+          const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+          const setFunc = (r, c, val) => {
+            if (r < 0 || r >= size || c < 0 || c >= size) return;
+            base[r][c] = val ? 1 : 0;
+            isFunc[r][c] = 1;
+          };
+
+          const drawFinder = (r0, c0) => {
+            for (let dr = -1; dr <= 7; dr++) {
+              for (let dc = -1; dc <= 7; dc++) {
+                const r = r0 + dr, c = c0 + dc;
+                if (r < 0 || r >= size || c < 0 || c >= size) continue;
+                const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+                  (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                setFunc(r, c, on);
+              }
+            }
+          };
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          for (let i = 8; i < size - 8; i++) {
+            setFunc(6, i, i % 2 === 0);
+            setFunc(i, 6, i % 2 === 0);
+          }
+
+          for (const ar of spec.align) {
+            for (const ac of spec.align) {
+              if (isFunc[ar][ac]) continue;
+              for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                  const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                  setFunc(ar + dr, ac + dc, on);
+                }
+              }
+            }
+          }
+
+          for (let i = 0; i < 9; i++) {
+            if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+          }
+          for (let i = 0; i < 8; i++) {
+            setFunc(8, size - 1 - i, 0);
+            setFunc(size - 1 - i, 8, 0);
+          }
+          setFunc(size - 8, 8, 1);
+
+          if (ver >= 7) {
+            const vBits = bchCode(ver, 0x1f25, 12);
+            for (let i = 0; i < 18; i++) {
+              const bit = (vBits >>> i) & 1;
+              const a = size - 11 + (i % 3);
+              const b = Math.floor(i / 3);
+              setFunc(a, b, bit);
+              setFunc(b, a, bit);
+            }
+          }
+
+          let bitIdx = 0;
+          const totalBits = codewords.length * 8;
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            const upward = ((right + 1) & 2) === 0;
+            for (let step = 0; step < size; step++) {
+              const r = upward ? size - 1 - step : step;
+              for (let j = 0; j < 2; j++) {
+                const c = right - j;
+                if (isFunc[r][c]) continue;
+                let bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                base[r][c] = bit;
+              }
+            }
+          }
+
+          let bestGrid = null;
+          let bestScore = Infinity;
+          for (let m = 0; m < 8; m++) {
+            const grid = base.map((row) => Int8Array.from(row));
+            for (let r = 0; r < size; r++) {
+              for (let c = 0; c < size; c++) {
+                if (!isFunc[r][c] && maskFn(m, r, c)) grid[r][c] ^= 1;
+              }
+            }
+            const fmt = bchCode((0b00 << 3) | m, 0x537, 10) ^ 0x5412;
+            const c1Coords = [
+              [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+              [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+            ];
+            for (let i = 0; i < 15; i++) {
+              const bit = (fmt >>> (14 - i)) & 1;
+              grid[c1Coords[i][0]][c1Coords[i][1]] = bit;
+              if (i < 7) grid[size - 1 - i][8] = bit;
+              else grid[8][size - 15 + i] = bit;
+            }
+            const score = penaltyScore(grid, size);
+            if (score < bestScore) {
+              bestScore = score;
+              bestGrid = grid;
+            }
+          }
+          return { size, modules: bestGrid };
+        }
+
+        return { encode };
+      })();
+
+      function getAlbumShareUrl(alb) {
+        const base = window.location.href.split('#')[0];
+        return `${base}#album=${encodeURIComponent(alb.id)}`;
+      }
+
+      function renderAlbumQrCard(canvas, alb, shareUrl) {
+        if (!canvas || !alb) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const qr = SimpleQR.encode(shareUrl);
+
+        ctx.fillStyle = '#f4f1ea';
+        ctx.fillRect(0, 0, W, H);
+
+        const pad = 34;
+        const drawRoundedRect = (x, y, w, h, r) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        };
+        drawRoundedRect(pad, pad, W - pad * 2, H - pad * 2, 36);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#e5dfd4';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#c86d51';
+        ctx.font = '600 18px "JetBrains Mono", monospace';
+        ctx.fillText('MY PHOTO · EVENT ARCHIVE', W / 2, 98);
+
+        const titleText = loc(alb.title);
+        ctx.fillStyle = '#2a2623';
+        ctx.font = titleText.length > 22 ? '600 32px "Noto Sans Thai", sans-serif' : '600 40px "Noto Sans Thai", sans-serif';
+        ctx.fillText(titleText.slice(0, 36), W / 2, 152);
+
+        ctx.fillStyle = '#7c746c';
+        ctx.font = '500 18px "JetBrains Mono", monospace';
+        ctx.fillText(`${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}`, W / 2, 190);
+
+        const quiet = 4;
+        const totalMods = qr.size + quiet * 2;
+        const maxQrPx = 520;
+        const modPx = Math.max(4, Math.floor(maxQrPx / totalMods));
+        const qrBoxPx = modPx * totalMods;
+        const qrX = Math.floor((W - qrBoxPx) / 2);
+        const qrY = 225;
+
+        drawRoundedRect(qrX - 14, qrY - 14, qrBoxPx + 28, qrBoxPx + 28, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#ede8df';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1f1d1b';
+        for (let r = 0; r < qr.size; r++) {
+          for (let c = 0; c < qr.size; c++) {
+            if (qr.modules[r][c]) {
+              ctx.fillRect(qrX + (c + quiet) * modPx, qrY + (r + quiet) * modPx, modPx, modPx);
+            }
+          }
+        }
+
+        const hintY = qrY + qrBoxPx + 62;
+        ctx.fillStyle = '#2a2623';
+        ctx.font = '600 22px "Noto Sans Thai", sans-serif';
+        ctx.fillText(t('qrCardHint'), W / 2, hintY);
+
+        const displayUrl = shareUrl.replace(/^https?:\/\//, '');
+        ctx.fillStyle = '#8b8279';
+        ctx.font = '500 15px "JetBrains Mono", monospace';
+        ctx.fillText(displayUrl.length > 56 ? displayUrl.slice(0, 53) + '...' : displayUrl, W / 2, hintY + 34);
+      }
+
+      function openQrAlbumModal() {
+        const alb = getActiveAlbum();
+        if (!alb) return;
+        const shareUrl = getAlbumShareUrl(alb);
+        if ($('qrAlbumTitle')) $('qrAlbumTitle').textContent = loc(alb.title);
+        if ($('qrAlbumMeta')) $('qrAlbumMeta').textContent = `${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}`;
+        if ($('qrAlbumUrl')) $('qrAlbumUrl').textContent = shareUrl;
+        renderAlbumQrCard($('qrAlbumCanvas'), alb, shareUrl);
+        openModal('qrAlbumModal');
+      }
+
+      function downloadAlbumQrPng() {
+        const alb = getActiveAlbum();
+        const canvas = $('qrAlbumCanvas');
+        if (!alb || !canvas) return;
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `myphoto-qr-${safeFilename(alb.id)}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(t('toastQrDownloaded'));
+      }
+
       // ==================== DOWNLOADS (SINGLE & .ZIP WITH FALLBACK) ====================
       function safeFilename(str) {
         return String(str || 'photo').replace(/[^a-zA-Z0-9ก-๙._-]+/g, '-').replace(/^-+|-+$/g, '') || 'photo';
@@ -2855,6 +3278,14 @@
           copyTextToClipboard(shareUrl);
           showToast(t('toastAlbumLinkCopied'));
         });
+        on('detailQrAlbumBtn', 'click', openQrAlbumModal);
+        on('qrCopyUrlBtn', 'click', () => {
+          const alb = getActiveAlbum();
+          if (!alb) return;
+          copyTextToClipboard(getAlbumShareUrl(alb));
+          showToast(t('toastAlbumLinkCopied'));
+        });
+        on('qrDownloadBtn', 'click', downloadAlbumQrPng);
         window.addEventListener('hashchange', syncFromHash);
         on('albumSearchInput', 'input', (e) => {
           state.albumSearch = e.target.value;
@@ -3016,7 +3447,7 @@
           else if (lbOpen && e.key === '-') setLightboxZoom(state.lbZoom - 0.5);
           else if (lbOpen && e.key === '0') resetLightboxZoom();
           else if (e.key === 'Escape') {
-            ['exportConfigModal', 'ownerSettingsModal', 'bulkAddModal', 'photoEditorModal', 'albumEditorModal', 'ownerLoginModal', 'downloadModal', 'passcodeModal', 'lightboxModal'].forEach(closeModal);
+            ['exportConfigModal', 'ownerSettingsModal', 'bulkAddModal', 'photoEditorModal', 'albumEditorModal', 'ownerLoginModal', 'downloadModal', 'passcodeModal', 'qrAlbumModal', 'lightboxModal'].forEach(closeModal);
           }
         });
       }
