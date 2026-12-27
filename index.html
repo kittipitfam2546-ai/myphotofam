@@ -2273,6 +2273,9 @@
         if ($('albumsHeader')) $('albumsHeader').classList.add('hidden');
         if ($('albumsGrid')) $('albumsGrid').classList.add('hidden');
         if ($('albumDetailView')) $('albumDetailView').classList.remove('hidden');
+        if (alb.source === 'drive' && !alb.lazyLoaded) {
+          loadDriveAlbumPhotos(alb);
+        }
         renderAlbumDetail();
         updateSelectionDock();
         document.title = `${loc(alb.title)} — my photo`;
@@ -2359,6 +2362,14 @@
           : 'photos-grid is-cozy grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6';
         if ($('downloadFavoritesBtn')) {
           $('downloadFavoritesBtn').classList.toggle('hidden', favCount === 0);
+        }
+
+        if (alb.source === 'drive' && alb.isLoadingPhotos) {
+          grid.innerHTML = Array.from({ length: 12 }).map(() => `
+            <div class="clay-card ${isCompact ? 'rounded-[14px] sm:rounded-[20px] p-1 sm:p-2' : 'rounded-[20px] sm:rounded-[28px] p-2 sm:p-3.5'}">
+              <div class="photo-skeleton ${isCompact ? 'rounded-[11px] sm:rounded-[14px] aspect-square sm:aspect-[4/3]' : 'rounded-[14px] sm:rounded-[20px] aspect-[4/3]'}"></div>
+            </div>`).join('');
+          return;
         }
 
         if (!alb.photos.length) {
@@ -4017,12 +4028,44 @@
         }
       }
 
+      async function loadDriveAlbumPhotos(alb, forceRefresh = false) {
+        const bridgeUrl = (runtimeConfig.driveBridgeUrl || '').trim();
+        if (!bridgeUrl || !alb || !alb.driveFolderId || alb.isLoadingPhotos) return;
+        alb.isLoadingPhotos = true;
+        if (state.activeAlbumId === alb.id) renderAlbumDetail();
+        try {
+          const sep = bridgeUrl.includes('?') ? '&' : '?';
+          const endpoint = `${bridgeUrl}${sep}action=photos&folderId=${encodeURIComponent(alb.driveFolderId)}${forceRefresh ? '&refresh=1' : ''}`;
+          const res = await fetch(endpoint);
+          if (!res.ok) throw new Error('HTTP error');
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.photos)) {
+            alb.photos = data.photos;
+            alb.lazyLoaded = true;
+            alb.subtitle = {
+              th: `Google Drive · ${data.photos.length} ภาพ`,
+              en: `Google Drive · ${data.photos.length} photos`
+            };
+            if (data.photos[0] && data.photos[0].thumb) alb.cover = data.photos[0].thumb;
+          }
+        } catch {}
+        alb.isLoadingPhotos = false;
+        if (state.activeAlbumId === alb.id) {
+          renderAlbumDetail();
+          const { photoId } = parseHashRoute();
+          if (photoId) {
+            const idx = alb.photos.findIndex((p) => p.id === photoId);
+            if (idx >= 0) openLightbox(idx);
+          }
+        }
+      }
+
       async function syncGoogleDriveAlbums(forceRefresh = false) {
         const bridgeUrl = (runtimeConfig.driveBridgeUrl || '').trim();
         if (!bridgeUrl) return;
         try {
           const sep = bridgeUrl.includes('?') ? '&' : '?';
-          const endpoint = forceRefresh ? `${bridgeUrl}${sep}refresh=1` : bridgeUrl;
+          const endpoint = `${bridgeUrl}${sep}action=albums${forceRefresh ? '&refresh=1' : ''}`;
           const res = await fetch(endpoint);
           if (!res.ok) return;
           const data = await res.json();
@@ -4030,8 +4073,13 @@
           const localOnly = albums.filter((a) => a.source !== 'drive');
           albums = [...data.albums, ...localOnly];
           renderAlbums();
-          if (state.activeAlbumId) renderAlbumDetail();
-          else syncFromHash();
+          if (state.activeAlbumId) {
+            const active = getActiveAlbum();
+            if (active && active.source === 'drive' && !active.lazyLoaded) loadDriveAlbumPhotos(active);
+            else renderAlbumDetail();
+          } else {
+            syncFromHash();
+          }
         } catch {}
       }
 
