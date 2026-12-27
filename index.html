@@ -696,9 +696,21 @@
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <span id="albumCountBadge" class="clay-recessed px-3.5 py-1.5 rounded-full font-mono-tech text-xs text-sub">1 อัลบั้ม</span>
-          <button type="button" id="galleryNewAlbumBtn" class="owner-only clay-btn-primary px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer" data-i18n="ownerNewAlbumBtn">+ สร้างอัลบั้ม</button>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="albumCountBadge" class="clay-recessed px-3.5 py-1.5 rounded-full font-mono-tech text-xs text-sub">1 อัลบั้ม</span>
+            <button type="button" id="galleryNewAlbumBtn" class="owner-only clay-btn-primary px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer" data-i18n="ownerNewAlbumBtn">+ สร้างอัลบั้ม</button>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="albumSearchInput" autocomplete="off" placeholder="ค้นหาอัลบั้ม (ชื่อ, รหัส, วันที่)..."
+              class="clay-input w-full pl-10 pr-9 py-2 rounded-full text-xs" />
+            <button type="button" id="albumSearchClearBtn" aria-label="Clear search"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-xs text-muted hover:text-main flex items-center justify-center cursor-pointer">✕</button>
+          </div>
         </div>
       </div>
 
@@ -732,6 +744,13 @@
           </div>
 
           <div class="mobile-center-flex flex flex-wrap items-center gap-2">
+            <div class="clay-recessed rounded-2xl p-1 inline-flex items-center gap-1">
+              <button type="button" id="filterAllPhotosBtn" class="clay-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">ทั้งหมด</button>
+              <button type="button" id="filterFavPhotosBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer">♥ รูปโปรด (0)</button>
+            </div>
+            <button type="button" id="downloadFavoritesBtn" class="hidden clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" style="color: var(--clay-danger);" data-i18n="downloadFavoritesBtn">
+              ♥ ดาวน์โหลดรูปโปรด (.ZIP)
+            </button>
             <button type="button" id="detailAddPhotoBtn" class="owner-only clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="addPhotoBtn">+ เพิ่มรูปภาพ</button>
             <button type="button" id="detailBulkAddBtn" class="owner-only clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="bulkAddBtn">+ เพิ่มหลายลิงก์</button>
             <button type="button" id="toggleSelectModeBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
@@ -817,6 +836,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span id="lightboxCamera" class="clay-recessed px-3.5 py-1.5 rounded-xl font-mono-tech text-xs text-sub"></span>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="lightboxFavBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">♥ รูปโปรด</button>
           <button type="button" id="lightboxShareBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="18" cy="5" r="3"></circle>
@@ -1279,6 +1299,7 @@
       const STANDEE_STORAGE_KEY = 'myphoto_standee_layout_v1';
       const CONFIG_STORAGE_KEY = 'myphoto_site_config_v1';
       const ALBUMS_STORAGE_KEY = 'myphoto_albums_v3';
+      const FAVORITES_STORAGE_KEY = 'myphoto_favorites_v1';
       const LANG_STORAGE_KEY = 'myphoto_lang_v1';
       const THEME_STORAGE_KEY = 'myphoto_theme_v1';
 
@@ -1431,7 +1452,16 @@
           shareAlbumBtn: 'แชร์อัลบั้ม',
           toastAlbumLinkCopied: 'คัดลอกลิงก์อัลบั้มแล้ว — ส่งเข้า LINE / Facebook ได้เลย',
           sharePhotoBtn: 'แชร์รูปนี้',
-          toastPhotoLinkCopied: 'คัดลอกลิงก์รูปนี้แล้ว — ส่งเข้า LINE / Facebook ได้เลย'
+          toastPhotoLinkCopied: 'คัดลอกลิงก์รูปนี้แล้ว — ส่งเข้า LINE / Facebook ได้เลย',
+          albumSearchPlaceholder: 'ค้นหาอัลบั้ม (ชื่อ, รหัส, วันที่)...',
+          emptyAlbumsSearch: 'ไม่พบอัลบั้มที่ตรงกับคำค้นหา',
+          filterAllPhotos: 'ทั้งหมด',
+          filterFavPhotos: 'รูปโปรด',
+          downloadFavoritesBtn: '♥ ดาวน์โหลดรูปโปรด (.ZIP)',
+          emptyFavorites: 'ยังไม่มีรูปโปรดในอัลบั้มนี้ — กดปุ่ม ♥ บนรูปที่ชอบเพื่อคัดเก็บไว้ได้เลย',
+          showAllPhotosBtn: 'ดูรูปทั้งหมด',
+          lbFavAdd: '♡ รูปโปรด',
+          lbFavRemove: '♥ ถูกใจแล้ว'
         },
         en: {
           navOverview: 'Overview',
@@ -1555,7 +1585,16 @@
           shareAlbumBtn: 'Share Album',
           toastAlbumLinkCopied: 'Album link copied to clipboard',
           sharePhotoBtn: 'Share Photo',
-          toastPhotoLinkCopied: 'Photo link copied to clipboard'
+          toastPhotoLinkCopied: 'Photo link copied to clipboard',
+          albumSearchPlaceholder: 'Search albums (title, code, date)...',
+          emptyAlbumsSearch: 'No albums match your search.',
+          filterAllPhotos: 'All',
+          filterFavPhotos: 'Favorites',
+          downloadFavoritesBtn: '♥ Download Favorites (.ZIP)',
+          emptyFavorites: 'No favorite photos in this album yet — tap ♥ on photos you like.',
+          showAllPhotosBtn: 'Show all photos',
+          lbFavAdd: '♡ Favorite',
+          lbFavRemove: '♥ Favorited'
         }
       };
 
@@ -1598,10 +1637,24 @@
 
       let albums = loadAlbums();
 
+      function loadFavorites() {
+        try {
+          const raw = safeGet(localStorage, FAVORITES_STORAGE_KEY, null);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return new Set(parsed.map(String));
+          }
+        } catch {}
+        return new Set();
+      }
+
       const state = {
         lang: safeGet(localStorage, LANG_STORAGE_KEY, 'th'),
         theme: safeGet(localStorage, THEME_STORAGE_KEY, 'light'),
         activeAlbumId: null,
+        albumSearch: '',
+        showFavoritesOnly: false,
+        favorites: loadFavorites(),
         selectMode: false,
         selectedIds: new Set(),
         unlocked: safeGet(sessionStorage, SESSION_KEY, '0') === '1',
@@ -1638,6 +1691,32 @@
 
       function saveAlbums() {
         safeSet(localStorage, ALBUMS_STORAGE_KEY, JSON.stringify(albums));
+      }
+
+      function favKey(albumId, photoId) {
+        return `${albumId}::${photoId}`;
+      }
+
+      function isPhotoFavorited(albumId, photoId) {
+        return state.favorites.has(favKey(albumId, photoId));
+      }
+
+      function getAlbumFavoritePhotos(alb) {
+        if (!alb || !alb.photos) return [];
+        return alb.photos.filter((p) => isPhotoFavorited(alb.id, p.id));
+      }
+
+      function saveFavorites() {
+        safeSet(localStorage, FAVORITES_STORAGE_KEY, JSON.stringify([...state.favorites]));
+      }
+
+      function togglePhotoFavorite(albumId, photoId) {
+        const key = favKey(albumId, photoId);
+        if (state.favorites.has(key)) state.favorites.delete(key);
+        else state.favorites.add(key);
+        saveFavorites();
+        if (state.activeAlbumId === albumId) renderAlbumDetail();
+        if (state.lightboxIndex >= 0) updateLightboxFavBtn();
       }
 
       // ==================== DOM HELPERS ====================
@@ -1870,6 +1949,7 @@
           const val = t(el.getAttribute('data-i18n'));
           if (typeof val === 'string') el.textContent = val;
         });
+        if ($('albumSearchInput')) $('albumSearchInput').placeholder = t('albumSearchPlaceholder');
 
         const thBtn = $('langThBtn'), enBtn = $('langEnBtn');
         if (thBtn && enBtn) {
@@ -1891,12 +1971,28 @@
         const badge = $('albumCountBadge');
         if (!grid) return;
 
-        const filtered = albums;
-        if (badge) badge.textContent = `${filtered.length} ${t('albumsUnit')}`;
+        const q = (state.albumSearch || '').trim().toLowerCase();
+        if ($('albumSearchClearBtn')) $('albumSearchClearBtn').classList.toggle('hidden', !q);
+        const filtered = !q
+          ? albums
+          : albums.filter((alb) => {
+              const haystack = [
+                alb.code,
+                alb.date,
+                alb.title && alb.title.th,
+                alb.title && alb.title.en,
+                alb.subtitle && alb.subtitle.th,
+                alb.subtitle && alb.subtitle.en
+              ].filter(Boolean).join(' ').toLowerCase();
+              return haystack.includes(q);
+            });
+
+        if (badge) badge.textContent = q ? `${filtered.length} / ${albums.length} ${t('albumsUnit')}` : `${filtered.length} ${t('albumsUnit')}`;
         updateArchiveStats();
 
         if (!filtered.length) {
-          grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center text-sm text-sub">${escapeHtml(t('emptyAlbums'))}</div>`;
+          const msg = q ? t('emptyAlbumsSearch') : t('emptyAlbums');
+          grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center text-sm text-sub">${escapeHtml(msg)}</div>`;
           return;
         }
 
@@ -1967,6 +2063,7 @@
         const alb = albums.find((a) => a.id === albumId);
         if (!alb) return;
         state.activeAlbumId = albumId;
+        state.showFavoritesOnly = false;
         state.selectedIds.clear();
         state.selectMode = false;
         if ($('albumsHeader')) $('albumsHeader').classList.add('hidden');
@@ -1984,6 +2081,7 @@
 
       function closeAlbum(opts = {}) {
         state.activeAlbumId = null;
+        state.showFavoritesOnly = false;
         state.selectMode = false;
         state.selectedIds.clear();
         if ($('albumsHeader')) $('albumsHeader').classList.remove('hidden');
@@ -2020,12 +2118,28 @@
         const grid = $('albumPhotosGrid');
         if (!alb || !grid) return;
 
+        const favPhotos = getAlbumFavoritePhotos(alb);
+        const favCount = favPhotos.length;
+
         if ($('detailAlbumTitle')) $('detailAlbumTitle').textContent = loc(alb.title);
         if ($('detailAlbumMeta')) {
-          $('detailAlbumMeta').textContent = `${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}`;
+          $('detailAlbumMeta').textContent = `${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}${favCount > 0 ? ` · ♥ ${favCount}` : ''}`;
         }
         if ($('selectModeLabel')) {
           $('selectModeLabel').textContent = state.selectMode ? t('selectMultiActive') : t('selectMulti');
+        }
+        if ($('filterAllPhotosBtn') && $('filterFavPhotosBtn')) {
+          $('filterAllPhotosBtn').textContent = `${t('filterAllPhotos')} (${alb.photos.length})`;
+          $('filterFavPhotosBtn').textContent = `♥ ${t('filterFavPhotos')} (${favCount})`;
+          $('filterAllPhotosBtn').className = !state.showFavoritesOnly
+            ? 'clay-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer';
+          $('filterFavPhotosBtn').className = state.showFavoritesOnly
+            ? 'clay-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer';
+        }
+        if ($('downloadFavoritesBtn')) {
+          $('downloadFavoritesBtn').classList.toggle('hidden', favCount === 0);
         }
 
         if (!alb.photos.length) {
@@ -2033,8 +2147,19 @@
           return;
         }
 
-        grid.innerHTML = alb.photos.map((photo, idx) => {
+        const displayEntries = alb.photos
+          .map((photo, idx) => ({ photo, idx }))
+          .filter(({ photo }) => !state.showFavoritesOnly || isPhotoFavorited(alb.id, photo.id));
+
+        if (!displayEntries.length) {
+          grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center space-y-3"><p class="text-sm text-sub">${escapeHtml(t('emptyFavorites'))}</p><button type="button" id="emptyShowAllBtn" class="clay-pill px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${escapeHtml(t('showAllPhotosBtn'))}</button></div>`;
+          on('emptyShowAllBtn', 'click', () => { state.showFavoritesOnly = false; renderAlbumDetail(); });
+          return;
+        }
+
+        grid.innerHTML = displayEntries.map(({ photo, idx }) => {
           const isSelected = state.selectedIds.has(photo.id);
+          const isFav = isPhotoFavorited(alb.id, photo.id);
           const isCover = alb.cover === photo.url || (photo.thumb && alb.cover === photo.thumb);
           return `
             <div data-photo-idx="${idx}" class="clay-card rounded-[28px] p-3.5 space-y-3 cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
@@ -2044,6 +2169,11 @@
                 <button type="button" data-select-photo="${escapeHtml(photo.id)}" aria-label="Select photo"
                   class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity w-8 h-8 rounded-full absolute top-3 right-3 flex items-center justify-center text-xs font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
                   ✓
+                </button>
+                <button type="button" data-fav-photo="${escapeHtml(photo.id)}" aria-label="Favorite photo" aria-pressed="${isFav ? 'true' : 'false'}"
+                  class="${isFav ? 'opacity-100' : 'opacity-85 sm:opacity-0 sm:group-hover:opacity-100'} transition-all w-8 h-8 rounded-full absolute bottom-3 right-3 flex items-center justify-center text-sm shadow cursor-pointer clay-card hover:scale-110"
+                  style="color: ${isFav ? 'var(--clay-danger)' : 'var(--clay-text-muted)'};">
+                  ${isFav ? '♥' : '♡'}
                 </button>
                 ${isCover ? `<span class="owner-only clay-card px-2 py-0.5 rounded-lg font-mono-tech text-[9px] font-semibold absolute top-3 left-3">COVER</span>` : ''}
               </div>
@@ -2066,6 +2196,12 @@
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             togglePhotoSelection(btn.getAttribute('data-select-photo'));
+          });
+        });
+        grid.querySelectorAll('[data-fav-photo]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePhotoFavorite(alb.id, btn.getAttribute('data-fav-photo'));
           });
         });
         grid.querySelectorAll('[data-move-photo]').forEach((btn) => {
@@ -2264,6 +2400,17 @@
         showToast(t('toastPhotoLinkCopied'));
       }
 
+      function updateLightboxFavBtn() {
+        const alb = getActiveAlbum();
+        const btn = $('lightboxFavBtn');
+        if (!alb || !btn || !alb.photos[state.lightboxIndex]) return;
+        const photo = alb.photos[state.lightboxIndex];
+        const isFav = isPhotoFavorited(alb.id, photo.id);
+        btn.textContent = isFav ? t('lbFavRemove') : t('lbFavAdd');
+        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+        btn.style.color = isFav ? 'var(--clay-danger)' : '';
+      }
+
       function updateLightboxSelectBtn() {
         const alb = getActiveAlbum();
         const btn = $('lightboxSelectBtn');
@@ -2288,6 +2435,7 @@
         if ($('lightboxTitle')) $('lightboxTitle').textContent = loc(photo.title);
         if ($('lightboxCamera')) $('lightboxCamera').textContent = photo.camera || '';
         if ($('lightboxCounter')) $('lightboxCounter').textContent = `${alb.code} · ${state.lightboxIndex + 1} / ${alb.photos.length}`;
+        updateLightboxFavBtn();
         updateLightboxSelectBtn();
         preloadAdjacentPhotos(alb, state.lightboxIndex);
       }
@@ -2708,6 +2856,30 @@
           showToast(t('toastAlbumLinkCopied'));
         });
         window.addEventListener('hashchange', syncFromHash);
+        on('albumSearchInput', 'input', (e) => {
+          state.albumSearch = e.target.value;
+          renderAlbums();
+        });
+        on('albumSearchClearBtn', 'click', () => {
+          state.albumSearch = '';
+          if ($('albumSearchInput')) { $('albumSearchInput').value = ''; $('albumSearchInput').focus(); }
+          renderAlbums();
+        });
+        on('filterAllPhotosBtn', 'click', () => {
+          state.showFavoritesOnly = false;
+          renderAlbumDetail();
+        });
+        on('filterFavPhotosBtn', 'click', () => {
+          state.showFavoritesOnly = true;
+          renderAlbumDetail();
+        });
+        on('downloadFavoritesBtn', 'click', () => {
+          const alb = getActiveAlbum();
+          if (!alb) return;
+          const favs = getAlbumFavoritePhotos(alb);
+          if (!favs.length) return;
+          requireUnlock(() => downloadPhotosAsZip(favs, `myphoto-${alb.id}-favorites.zip`));
+        });
         on('toggleSelectModeBtn', 'click', () => {
           state.selectMode = !state.selectMode;
           if (!state.selectMode) state.selectedIds.clear();
@@ -2717,7 +2889,8 @@
         on('selectAllInAlbumBtn', 'click', () => {
           const alb = getActiveAlbum();
           if (!alb) return;
-          alb.photos.forEach((p) => state.selectedIds.add(p.id));
+          const pool = state.showFavoritesOnly ? getAlbumFavoritePhotos(alb) : alb.photos;
+          pool.forEach((p) => state.selectedIds.add(p.id));
           renderAlbumDetail();
           updateSelectionDock();
         });
@@ -2739,12 +2912,16 @@
           requireUnlock(() => downloadPhotosAsZip(alb.photos, `myphoto-${alb.id}-full.zip`));
         });
 
-        // Lightbox Controls + Zoom/Pan + Touch Swipe + Share
+        // Lightbox Controls + Zoom/Pan + Touch Swipe + Share + Favorite
         on('lightboxPrevBtn', 'click', () => stepLightbox(-1));
         on('lightboxNextBtn', 'click', () => stepLightbox(1));
         on('lightboxZoomInBtn', 'click', () => setLightboxZoom(state.lbZoom + 0.5));
         on('lightboxZoomOutBtn', 'click', () => setLightboxZoom(state.lbZoom - 0.5));
         on('lightboxZoomResetBtn', 'click', () => resetLightboxZoom());
+        on('lightboxFavBtn', 'click', () => {
+          const alb = getActiveAlbum();
+          if (alb && alb.photos[state.lightboxIndex]) togglePhotoFavorite(alb.id, alb.photos[state.lightboxIndex].id);
+        });
         on('lightboxShareBtn', 'click', () => shareCurrentLightboxPhoto());
         on('lightboxSelectBtn', 'click', () => {
           const alb = getActiveAlbum();
