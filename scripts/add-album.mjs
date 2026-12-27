@@ -36,7 +36,8 @@ function printHelp() {
   --date <ข้อความ>          วันที่ของงาน เช่น "20 NOV 2026" (ค่าเริ่มต้น: วันที่วันนี้)
   --code <ข้อความ>          รหัสอัลบั้ม เช่น "ALBUM 02" (ค่าเริ่มต้น: รันเลขอัตโนมัติ)
   --id <ข้อความ>            Album ID เช่น "alb-sports-day" (ค่าเริ่มต้น: alb-<slug>)
-  --camera <ข้อความ>        ป้ายกำกับกล้อง/ไฟล์ (ค่าเริ่มต้น: FULL-RES ARCHIVE)
+  --camera <ข้อความ>        ป้ายกำกับสำรองเมื่อรูปไม่มี EXIF (ค่าเริ่มต้น: FULL-RES ARCHIVE)
+  --no-exif                 ปิดการอ่านค่ากล้อง EXIF จริง (ใช้ค่า --camera แทนทั้งหมด)
   --cover <ชื่อไฟล์>         ชื่อไฟล์รูปหน้าปก (ค่าเริ่มต้น: รูปแรกในโฟลเดอร์)
   --width <พิกเซล>          ความกว้างสูงสุดของ Thumbnail (ค่าเริ่มต้น: 720)
   --quality <1-100>         คุณภาพ WebP (ค่าเริ่มต้น: 80)
@@ -62,6 +63,7 @@ function parseArgs(argv) {
     width: 720,
     quality: 80,
     force: false,
+    noExif: false,
     noBump: false,
     dryRun: false,
     help: false
@@ -73,6 +75,8 @@ function parseArgs(argv) {
       opts.help = true;
     } else if (arg === '--force') {
       opts.force = true;
+    } else if (arg === '--no-exif') {
+      opts.noExif = true;
     } else if (arg === '--no-bump') {
       opts.noBump = true;
     } else if (arg === '--dry-run') {
@@ -312,6 +316,112 @@ function updateIndexHtml(html, newAlbum, opts) {
   };
 }
 
+function parseJpegExif(buf) {
+  if (!buf || buf.length < 4 || buf[0] !== 0xFF || buf[1] !== 0xD8) return null;
+  let off = 2;
+  while (off + 4 <= buf.length) {
+    if (buf[off] !== 0xFF) break;
+    const marker = buf[off + 1];
+    if (marker === 0xDA || marker === 0xD9) break;
+    const len = buf.readUInt16BE(off + 2);
+    if (len < 2 || off + 2 + len > buf.length) break;
+    if (marker === 0xE1 && off + 10 <= buf.length && buf.toString('ascii', off + 4, off + 10) === 'Exif\0\0') {
+      const tiff = off + 10;
+      if (tiff + 8 > buf.length) return null;
+      const endian = buf.toString('ascii', tiff, tiff + 2);
+      if (endian !== 'II' && endian !== 'MM') return null;
+      const le = endian === 'II';
+      const u16 = (p) => (p + 2 <= buf.length ? (le ? buf.readUInt16LE(p) : buf.readUInt16BE(p)) : 0);
+      const u32 = (p) => (p + 4 <= buf.length ? (le ? buf.readUInt32LE(p) : buf.readUInt32BE(p)) : 0);
+      const readVal = (type, count, valOff) => {
+        if (type === 2) {
+          const p = count <= 4 ? valOff : tiff + u32(valOff);
+          if (p < 0 || p + count > buf.length) return '';
+          return buf.toString('utf8', p, p + count).replace(/\0+$/, '').trim();
+        }
+        if (type === 3) return u16(valOff);
+        if (type === 4) return u32(valOff);
+        if (type === 5) {
+          const p = tiff + u32(valOff);
+          if (p < 0 || p + 8 > buf.length) return 0;
+          const n = u32(p);
+          const d = u32(p + 4);
+          return d ? n / d : 0;
+        }
+        return null;
+      };
+      const out = {};
+      const scanIfd = (ifdOff, map) => {
+        if (ifdOff < tiff || ifdOff + 2 > buf.length) return 0;
+        const cnt = u16(ifdOff);
+        let exifPtr = 0;
+        for (let i = 0; i < cnt; i++) {
+          const e = ifdOff + 2 + i * 12;
+          if (e + 12 > buf.length) break;
+          const tag = u16(e);
+          const type = u16(e + 2);
+          const count = u32(e + 4);
+          if (tag === 0x8769) exifPtr = tiff + u32(e + 8);
+          else if (map[tag]) out[map[tag]] = readVal(type, count, e + 8);
+        }
+        return exifPtr;
+      };
+      const ifd0 = tiff + u32(tiff + 4);
+      const exifPtr = scanIfd(ifd0, { 0x010F: 'make', 0x0110: 'model' });
+      if (exifPtr) scanIfd(exifPtr, { 0x829A: 'exp', 0x829D: 'fnum', 0x8827: 'iso', 0x920A: 'focal' });
+      return out;
+    }
+    off += 2 + len;
+  }
+  return null;
+}
+
+function formatExifCamera(exif) {
+  if (!exif) return null;
+  const parts = [];
+  const make = String(exif.make || '').trim();
+  const model = String(exif.model || '').trim();
+  if (model) {
+    const fullModel = make && !model.toLowerCase().includes(make.toLowerCase())
+      ? `${make} ${model}`
+      : model;
+    parts.push(fullModel.toUpperCase());
+  } else if (make) {
+    parts.push(make.toUpperCase());
+  }
+  if (typeof exif.focal === 'number' && exif.focal > 0) {
+    parts.push(`${Math.round(exif.focal)}MM`);
+  }
+  if (typeof exif.fnum === 'number' && exif.fnum > 0) {
+    const f = Number.isInteger(exif.fnum) ? exif.fnum : Number(exif.fnum.toFixed(1));
+    parts.push(`F${f}`);
+  }
+  if (typeof exif.exp === 'number' && exif.exp > 0) {
+    const s = exif.exp < 1 ? `1/${Math.round(1 / exif.exp)}s` : `${Number(exif.exp.toFixed(1))}s`;
+    parts.push(s);
+  }
+  if (typeof exif.iso === 'number' && exif.iso > 0) {
+    parts.push(`ISO ${exif.iso}`);
+  }
+  return parts.length ? parts.join(' · ') : null;
+}
+
+async function readExifCameraLabel(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext !== '.jpg' && ext !== '.jpeg') return null;
+  let fh;
+  try {
+    fh = await fs.open(filePath, 'r');
+    const buf = Buffer.alloc(131072);
+    const { bytesRead } = await fh.read(buf, 0, buf.length, 0);
+    return formatExifCamera(parseJpegExif(buf.subarray(0, bytesRead)));
+  } catch {
+    return null;
+  } finally {
+    if (fh) await fh.close();
+  }
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help || !opts.folder) {
@@ -352,17 +462,22 @@ async function main() {
   const coverThumb = `albums/${opts.folder}/thumbs/${thumbMap.get(coverFile)}`;
   const padLen = Math.max(3, String(imageFiles.length).length);
 
-  const photos = imageFiles.map((filename, idx) => {
+  let exifFoundCount = 0;
+  const photos = [];
+  for (let idx = 0; idx < imageFiles.length; idx++) {
+    const filename = imageFiles[idx];
     const num = String(idx + 1).padStart(padLen, '0');
     const thumbName = thumbMap.get(filename);
-    return {
+    const exifLabel = opts.noExif ? null : await readExifCameraLabel(path.join(albumDir, filename));
+    if (exifLabel) exifFoundCount++;
+    photos.push({
       id: `${slug}-${num}`,
       title: { th: `${titleTh} #${num}`, en: `${titleEn} #${num}` },
-      camera: opts.camera,
+      camera: exifLabel || opts.camera,
       thumb: `albums/${opts.folder}/thumbs/${thumbName}`,
       url: `albums/${opts.folder}/${filename}`
-    };
-  });
+    });
+  }
 
   const newAlbum = {
     id: albumId,
@@ -384,6 +499,7 @@ async function main() {
   const modeLabel = opts.dryRun ? '[DRY-RUN ไม่ได้เขียนไฟล์จริง]' : '[สำเร็จ]';
   console.log(`\n${modeLabel} อัลบั้ม: ${newAlbum.title.th} (${newAlbum.id} · ${newAlbum.code})`);
   console.log(`- โฟลเดอร์: albums/${opts.folder}/ (${imageFiles.length} รูป)`);
+  console.log(`- ข้อมูลกล้อง EXIF: พบ ${exifFoundCount}/${imageFiles.length} รูป${exifFoundCount < imageFiles.length ? ` (ส่วนที่เหลือใช้ "${opts.camera}")` : ''}`);
   console.log(`- Thumbnail WebP (${opts.width}px, q=${opts.quality}): สร้างใหม่ ${generated} รูป, ข้ามที่มีอยู่แล้ว ${skipped} รูป`);
   if (!opts.dryRun && totalThumbBytes > 0) {
     const pct = ((1 - totalThumbBytes / totalOrigBytes) * 100).toFixed(1);
