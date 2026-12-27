@@ -1,0 +1,25 @@
+{
+  "name": "my photo — Photo Archive",
+  "short_name": "my photo",
+  "description": "คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efede8",
+  "theme_color": "#efede8",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/standee-hero.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/standee-hero.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

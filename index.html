@@ -7,22 +7,26 @@
   <meta name="description" content="my photo — คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)" />
   <meta name="theme-color" content="#efede8" />
 
-  <!-- Favicon -->
+  <!-- Favicon & PWA -->
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/webp" href="assets/standee-hero.webp" />
-  <link rel="apple-touch-icon" href="assets/standee-hero.webp" />
+  <link rel="apple-touch-icon" href="assets/standee-hero.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="my photo" />
 
   <!-- Open Graph & Social Preview (LINE / Facebook / Messenger) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="my photo" />
   <meta property="og:title" content="my photo — Photo Archive" />
   <meta property="og:description" content="คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)" />
-  <meta property="og:image" content="assets/hero-bg.jpg" />
+  <meta property="og:image" content="https://kittipitfam2546-ai.github.io/myphotofam/assets/hero-bg.jpg" />
   <meta property="og:image:width" content="1800" />
   <meta property="og:image:height" content="1200" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="my photo — Photo Archive" />
   <meta name="twitter:description" content="คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)" />
-  <meta name="twitter:image" content="assets/hero-bg.jpg" />
+  <meta name="twitter:image" content="https://kittipitfam2546-ai.github.io/myphotofam/assets/hero-bg.jpg" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -876,6 +880,12 @@
     <button type="button" id="clearSelectionBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="clearSel">ล้างที่เลือก</button>
     <button type="button" id="downloadSelectedBtn" class="clay-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadZipBtn">ดาวน์โหลด .ZIP</button>
   </div>
+
+  <!-- ==================== FLOATING BACK TO TOP ==================== -->
+  <button type="button" id="floatingBackTopBtn" aria-label="Back to top" title="Back to top"
+    class="fixed bottom-5 right-4 sm:right-6 z-30 w-11 h-11 rounded-full clay-card flex items-center justify-center text-base font-bold cursor-pointer transition-all duration-200 opacity-0 pointer-events-none translate-y-3 hover:scale-105">
+    ↑
+  </button>
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-10">
@@ -2601,6 +2611,23 @@
         const photoUrl = `${window.location.origin}${window.location.pathname}#album=${encodeURIComponent(alb.id)}&photo=${encodeURIComponent(photo.id)}`;
         const title = `${loc(photo.title)} — ${loc(alb.title)}`;
         if (navigator.share) {
+          if (navigator.canShare) {
+            try {
+              const res = await fetch(photo.url, { mode: 'cors' });
+              if (res.ok) {
+                const blob = await res.blob();
+                const ext = (blob.type && blob.type.includes('png')) ? 'png' : (blob.type && blob.type.includes('webp') ? 'webp' : 'jpg');
+                const safeName = `${sanitizeFilename(loc(photo.title) || photo.id)}.${ext}`;
+                const file = new File([blob], safeName, { type: blob.type || 'image/jpeg' });
+                if (navigator.canShare({ files: [file] })) {
+                  await navigator.share({ files: [file], title, text: title });
+                  return;
+                }
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
           try {
             await navigator.share({ title, text: title, url: photoUrl });
             return;
@@ -3920,6 +3947,25 @@
             ['exportConfigModal', 'ownerSettingsModal', 'bulkAddModal', 'photoEditorModal', 'albumEditorModal', 'ownerLoginModal', 'downloadModal', 'passcodeModal', 'qrAlbumModal', 'lightboxModal'].forEach(closeModal);
           }
         });
+
+        // Floating Back to Top button
+        const backTopBtn = $('floatingBackTopBtn');
+        if (backTopBtn) {
+          const updateBackTop = () => {
+            const show = window.scrollY > 420;
+            const dockVisible = $('selectionDock') && !$('selectionDock').classList.contains('hidden');
+            backTopBtn.classList.toggle('opacity-0', !show);
+            backTopBtn.classList.toggle('pointer-events-none', !show);
+            backTopBtn.classList.toggle('translate-y-3', !show);
+            backTopBtn.classList.toggle('opacity-100', show);
+            backTopBtn.classList.toggle('pointer-events-auto', show);
+            backTopBtn.classList.toggle('translate-y-0', show);
+            backTopBtn.style.bottom = dockVisible ? '5.25rem' : '1.25rem';
+          };
+          window.addEventListener('scroll', updateBackTop, { passive: true });
+          backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+          updateBackTop();
+        }
       }
 
       // ==================== INIT ====================
