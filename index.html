@@ -784,8 +784,119 @@
       from { transform: translateX(-100%); }
       to { transform: translateX(160%); }
     }
+    /* ==================== GALLERY & INTERACTION MICRO-ANIMATIONS ==================== */
+    @keyframes cardCascadeIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes viewStageEnter {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes lbSlideFromRight {
+      0% { opacity: 0; transform: translateX(34px) scale(0.97); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes lbSlideFromLeft {
+      0% { opacity: 0; transform: translateX(-34px) scale(0.97); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes heartBtnPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.38) rotate(-8deg); }
+      70% { transform: scale(0.92) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes heartFloatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+      40% { opacity: 1; transform: translate(-50%, -18px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(0.85); }
+    }
+    @keyframes cardSheenSweep {
+      0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+      30% { opacity: 0.55; }
+      100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+    }
+    .album-card-anim {
+      animation: cardCascadeIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--anim-delay, 0ms);
+      overflow: hidden;
+    }
+    .album-card-anim::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: translateX(-130%) skewX(-18deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .album-card-anim:hover::after {
+      animation: cardSheenSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .album-card-anim:active {
+      transform: scale(0.975) !important;
+      transition: transform 0.12s ease;
+    }
+    .photo-card-anim {
+      animation: cardCascadeIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--anim-delay, 0ms);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+    .photo-card-anim:hover {
+      transform: translateY(-3px);
+    }
+    .photo-card-anim:active {
+      transform: scale(0.975);
+    }
+    .view-stage-enter {
+      animation: viewStageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .lb-slide-next {
+      animation: lbSlideFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .lb-slide-prev {
+      animation: lbSlideFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .heart-btn-pop {
+      animation: heartBtnPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .heart-burst-particle {
+      position: fixed;
+      z-index: 9998;
+      pointer-events: none;
+      color: var(--clay-danger);
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: 0 2px 8px rgba(196, 69, 54, 0.35);
+      animation: heartFloatUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .clay-pill, .clay-btn-primary {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+    .clay-pill:active, .clay-btn-primary:active {
+      transform: scale(0.94);
+    }
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scroll-reveal.is-inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
     @media (prefers-reduced-motion: reduce) {
       #gameBootSplash { display: none !important; }
+      .album-card-anim, .photo-card-anim, .view-stage-enter, .lb-slide-next, .lb-slide-prev, .heart-btn-pop {
+        animation: none !important;
+      }
+      .scroll-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -3051,11 +3162,12 @@
           return;
         }
 
-        grid.innerHTML = filtered.map((alb) => {
+        grid.innerHTML = filtered.map((alb, cardIdx) => {
           const custom = getAlbumCoverStyle(alb.id);
           const useQueue = shouldUseDriveQueueForCover(alb, custom);
+          const delayMs = Math.min(cardIdx * 45, 360);
           return `
-            <article data-open-album="${escapeHtml(alb.id)}" class="clay-card rounded-[22px] sm:rounded-[30px] p-2 sm:p-3 cursor-pointer group hover:-translate-y-1.5 transition-all duration-300 relative">
+            <article data-open-album="${escapeHtml(alb.id)}" style="--anim-delay:${delayMs}ms" class="album-card-anim clay-card rounded-[22px] sm:rounded-[30px] p-2 sm:p-3 cursor-pointer group hover:-translate-y-1.5 transition-all duration-300 relative">
               <div class="relative clay-recessed ${useQueue ? 'photo-skeleton' : ''} rounded-[16px] sm:rounded-[22px] overflow-hidden aspect-[4/5]">
                 ${renderAlbumCoverCardInner(alb, custom, { interactive: true, useQueue })}
               </div>
@@ -3717,7 +3829,10 @@
         if ($('featuredAlbumSlot')) $('featuredAlbumSlot').classList.add('hidden');
         if ($('albumFilterBar')) $('albumFilterBar').classList.add('hidden');
         if ($('albumsGrid')) $('albumsGrid').classList.add('hidden');
-        if ($('albumDetailView')) $('albumDetailView').classList.remove('hidden');
+        if ($('albumDetailView')) {
+          $('albumDetailView').classList.remove('hidden');
+          playStageEnter($('albumDetailView'));
+        }
         if (alb.source === 'drive' && !alb.lazyLoaded) {
           loadDriveAlbumPhotos(alb);
         }
@@ -3737,7 +3852,10 @@
         state.selectMode = false;
         state.selectedIds.clear();
         if ($('albumsHeader')) $('albumsHeader').classList.remove('hidden');
-        if ($('albumsGrid')) $('albumsGrid').classList.remove('hidden');
+        if ($('albumsGrid')) {
+          $('albumsGrid').classList.remove('hidden');
+          playStageEnter($('albumsGrid'));
+        }
         if ($('albumDetailView')) $('albumDetailView').classList.add('hidden');
         renderAlbums();
         updateSelectionDock();
@@ -3939,7 +4057,7 @@
         }
 
         const isDriveAlbum = alb.source === 'drive';
-        grid.innerHTML = visibleEntries.map(({ photo, idx }) => {
+        grid.innerHTML = visibleEntries.map(({ photo, idx }, entryPos) => {
           const isSelected = state.selectedIds.has(photo.id);
           const isFav = isPhotoFavorited(alb.id, photo.id);
           const isVideo = photo.mediaType === 'video';
@@ -3949,8 +4067,9 @@
           const fallbackSrc = isDriveAlbum ? (photo.thumb || photo.url) : '';
           const frameAspect = isMasonry ? 'rounded-[14px] sm:rounded-[18px] min-h-[110px]' : (isCompact ? 'rounded-[11px] sm:rounded-[14px] aspect-square sm:aspect-[4/3]' : 'rounded-[14px] sm:rounded-[20px] aspect-[4/3]');
           const imgFit = isMasonry ? 'photo-fade w-full h-auto block group-hover:scale-[1.03]' : 'photo-fade w-full h-full object-cover group-hover:scale-105';
+          const delayMs = Math.min((entryPos % 16) * 24, 320);
           return `
-            <div data-photo-idx="${idx}" class="clay-card ${isCompact ? 'rounded-[14px] sm:rounded-[20px] p-1 sm:p-2 sm:space-y-2' : (isMasonry ? 'rounded-[18px] sm:rounded-[24px] p-1.5 sm:p-2.5 space-y-1.5 sm:space-y-2' : 'rounded-[20px] sm:rounded-[28px] p-2 sm:p-3.5 space-y-2 sm:space-y-3')} cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
+            <div data-photo-idx="${idx}" style="--anim-delay:${delayMs}ms" class="photo-card-anim clay-card ${isCompact ? 'rounded-[14px] sm:rounded-[20px] p-1 sm:p-2 sm:space-y-2' : (isMasonry ? 'rounded-[18px] sm:rounded-[24px] p-1.5 sm:p-2.5 space-y-1.5 sm:space-y-2' : 'rounded-[20px] sm:rounded-[28px] p-2 sm:p-3.5 space-y-2 sm:space-y-3')} cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
               <div class="relative clay-recessed photo-skeleton ${frameAspect} overflow-hidden">
                 ${isDriveAlbum
                   ? `<img data-drive-src="${escapeHtml(primarySrc)}" data-drive-fallback="${escapeHtml(fallbackSrc)}" alt="${escapeHtml(loc(photo.title))}" decoding="async" referrerpolicy="no-referrer" class="${imgFit}" />`
@@ -4026,7 +4145,10 @@
         grid.querySelectorAll('[data-fav-photo]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            togglePhotoFavorite(alb.id, btn.getAttribute('data-fav-photo'));
+            const pid = btn.getAttribute('data-fav-photo');
+            const willFav = !isPhotoFavorited(alb.id, pid);
+            if (willFav) spawnHeartBurst(btn);
+            togglePhotoFavorite(alb.id, pid);
           });
         });
         grid.querySelectorAll('[data-move-photo]').forEach((btn) => {
@@ -4535,6 +4657,12 @@
         }
         state.lightboxIndex = nextIdx;
         renderLightbox();
+        const lbImg = $('lightboxImg');
+        if (lbImg) {
+          lbImg.classList.remove('lb-slide-next', 'lb-slide-prev');
+          void lbImg.offsetWidth;
+          lbImg.classList.add(dir >= 0 ? 'lb-slide-next' : 'lb-slide-prev');
+        }
         if (state.lbSlideshowActive) {
           if (!fromAuto) {
             clearInterval(state.lbSlideshowTimer);
@@ -6248,6 +6376,55 @@
         rafId = requestAnimationFrame(step);
       }
 
+      // ==================== GALLERY & INTERACTION MICRO-ANIMATION HELPERS ====================
+      function playStageEnter(el) {
+        if (!el) return;
+        el.classList.remove('view-stage-enter');
+        void el.offsetWidth;
+        el.classList.add('view-stage-enter');
+      }
+
+      function spawnHeartBurst(anchorEl) {
+        if (!anchorEl) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        anchorEl.classList.remove('heart-btn-pop');
+        void anchorEl.offsetWidth;
+        anchorEl.classList.add('heart-btn-pop');
+        const rect = anchorEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        [-10, 0, 10].forEach((dx, idx) => {
+          const p = document.createElement('span');
+          p.className = 'heart-burst-particle';
+          p.textContent = '♥';
+          p.style.left = `${cx + dx}px`;
+          p.style.top = `${cy - 4}px`;
+          p.style.fontSize = idx === 1 ? '17px' : '12px';
+          p.style.animationDelay = `${idx * 45}ms`;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 820);
+        });
+      }
+
+      function initScrollRevealAnimations() {
+        const targets = document.querySelectorAll('#featuredAlbumSlot, #story, footer');
+        if (!targets.length) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-inview');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        targets.forEach((el) => {
+          el.classList.add('scroll-reveal');
+          io.observe(el);
+        });
+      }
+
       // ==================== INIT ====================
       document.addEventListener('DOMContentLoaded', () => {
         applyTheme();
@@ -6257,6 +6434,16 @@
         applyOwnerMode();
         syncStandeeImages();
         applyStandeeLayout();
+        initScrollRevealAnimations();
+
+        const lbFavBtn = $('lightboxFavBtn');
+        if (lbFavBtn) {
+          lbFavBtn.addEventListener('click', () => {
+            const alb = getActiveAlbum();
+            const photo = alb && alb.photos[state.lightboxIndex];
+            if (alb && photo && isPhotoFavorited(alb.id, photo.id)) spawnHeartBurst(lbFavBtn);
+          });
+        }
 
         on('refreshDriveBtn', 'click', () => syncGoogleDriveAlbums(true));
         syncFromHash();
