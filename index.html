@@ -448,6 +448,12 @@
     html.force-mobile .photos-grid.is-cozy { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.625rem !important; }
     html.force-mobile .photos-grid.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.375rem !important; }
     html.force-mobile .photos-grid.is-compact .photo-card-caption { display: none !important; }
+    html.force-mobile .photos-grid.is-masonry { columns: 2 !important; column-gap: 0.625rem !important; }
+    .photos-grid.is-masonry { display: block; columns: 2; column-gap: 0.65rem; }
+    @media (min-width: 640px) { .photos-grid.is-masonry { columns: 3; column-gap: 1.1rem; } }
+    @media (min-width: 1024px) { .photos-grid.is-masonry { columns: 4; column-gap: 1.25rem; } }
+    .photos-grid.is-masonry > [data-photo-idx] { break-inside: avoid; margin-bottom: 0.65rem; display: block; }
+    @media (min-width: 640px) { .photos-grid.is-masonry > [data-photo-idx] { margin-bottom: 1.1rem; } }
     html.force-mobile #albumToolbarRow { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; }
     html.force-mobile #albumToolbarRow > * { flex-shrink: 0 !important; }
     html.force-mobile .mobile-center-text { text-align: center !important; }
@@ -461,6 +467,10 @@
   </style>
 </head>
 <body>
+  <!-- Top Scroll Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none bg-transparent">
+    <div id="scrollProgressBar" class="h-full w-0 transition-[width] duration-75" style="background: var(--clay-terracotta);"></div>
+  </div>
   <!-- SVG Shared Gradients -->
   <svg width="0" height="0" class="absolute" aria-hidden="true">
     <defs>
@@ -881,6 +891,7 @@
               <div class="clay-recessed rounded-2xl p-1 inline-flex items-center gap-1">
                 <button type="button" id="gridDensityCozyBtn" aria-label="Large grid" class="clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="gridCozy">ใหญ่</button>
                 <button type="button" id="gridDensityCompactBtn" aria-label="Compact grid" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap" data-i18n="gridCompact">กะทัดรัด</button>
+                <button type="button" id="gridDensityMasonryBtn" aria-label="Masonry original aspect grid" title="แสดงสัดส่วนภาพจริง แนวตั้งไม่โดนครอป" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap">Masonry</button>
               </div>
               <button type="button" id="photoSortBtn" class="clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap">↓ แรก→ท้าย</button>
               <button type="button" id="detailSlideshowBtn" class="clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" title="ฉายสไลด์โชว์อัลบั้มนี้เต็มจอ">▶ สไลด์โชว์</button>
@@ -1033,6 +1044,9 @@
             <span data-i18n="sharePhotoBtn">แชร์รูปนี้</span>
           </button>
           <button type="button" id="lightboxSelectBtn" class="clay-pill px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap"></button>
+          <button type="button" id="lightboxDownloadWebBtn" class="clay-pill px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" title="ขนาด 2048px ไฟล์เบา พร้อมโพสต์โซเชียล">
+            📱 โซเชียล (2048px)
+          </button>
           <button type="button" id="lightboxDownloadBtn" class="clay-btn-primary px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadSingle">
             ดาวน์โหลดภาพนี้ (Full-Res)
           </button>
@@ -1472,6 +1486,11 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== FLOATING BACK TO TOP ==================== -->
+  <button type="button" id="backToTopBtn" aria-label="กลับด้านบนสุด" title="กลับด้านบนสุด"
+    class="hidden fixed bottom-6 right-4 sm:right-6 z-40 clay-card w-11 h-11 rounded-2xl flex items-center justify-center text-base font-bold cursor-pointer shadow-lg hover:scale-105 transition-transform"
+    style="color: var(--clay-terracotta);">↑</button>
 
   <!-- ==================== TOAST REGION ==================== -->
   <div id="toastRegion" class="fixed top-20 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
@@ -3329,20 +3348,29 @@
           }
         }
         const isCompact = state.gridDensity === 'compact';
+        const isMasonry = state.gridDensity === 'masonry';
+        const isCozy = !isCompact && !isMasonry;
         if ($('gridDensityCozyBtn') && $('gridDensityCompactBtn')) {
-          $('gridDensityCozyBtn').className = !isCompact
+          $('gridDensityCozyBtn').className = isCozy
             ? 'clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
             : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap';
           $('gridDensityCompactBtn').className = isCompact
             ? 'clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
             : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap';
+          if ($('gridDensityMasonryBtn')) {
+            $('gridDensityMasonryBtn').className = isMasonry
+              ? 'clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
+              : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap';
+          }
         }
         if ($('photoSortBtn')) {
           $('photoSortBtn').textContent = state.photoSort === 'desc' ? t('sortDesc') : t('sortAsc');
         }
-        grid.className = isCompact
-          ? 'photos-grid is-compact grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-3.5'
-          : 'photos-grid is-cozy grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6';
+        grid.className = isMasonry
+          ? 'photos-grid is-masonry'
+          : (isCompact
+            ? 'photos-grid is-compact grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-3.5'
+            : 'photos-grid is-cozy grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6');
         if ($('downloadFavoritesBtn')) {
           $('downloadFavoritesBtn').classList.toggle('hidden', favCount === 0);
         }
@@ -3462,12 +3490,14 @@
           const driveThumb = photo.downloadUrl ? photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w720&id=') : '';
           const primarySrc = isDriveAlbum && driveThumb ? driveThumb : (photo.thumb || photo.url);
           const fallbackSrc = isDriveAlbum ? (photo.thumb || photo.url) : '';
+          const frameAspect = isMasonry ? 'rounded-[14px] sm:rounded-[18px] min-h-[110px]' : (isCompact ? 'rounded-[11px] sm:rounded-[14px] aspect-square sm:aspect-[4/3]' : 'rounded-[14px] sm:rounded-[20px] aspect-[4/3]');
+          const imgFit = isMasonry ? 'photo-fade w-full h-auto block group-hover:scale-[1.03]' : 'photo-fade w-full h-full object-cover group-hover:scale-105';
           return `
-            <div data-photo-idx="${idx}" class="clay-card ${isCompact ? 'rounded-[14px] sm:rounded-[20px] p-1 sm:p-2 sm:space-y-2' : 'rounded-[20px] sm:rounded-[28px] p-2 sm:p-3.5 space-y-2 sm:space-y-3'} cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
-              <div class="relative clay-recessed photo-skeleton ${isCompact ? 'rounded-[11px] sm:rounded-[14px] aspect-square sm:aspect-[4/3]' : 'rounded-[14px] sm:rounded-[20px] aspect-[4/3]'} overflow-hidden">
+            <div data-photo-idx="${idx}" class="clay-card ${isCompact ? 'rounded-[14px] sm:rounded-[20px] p-1 sm:p-2 sm:space-y-2' : (isMasonry ? 'rounded-[18px] sm:rounded-[24px] p-1.5 sm:p-2.5 space-y-1.5 sm:space-y-2' : 'rounded-[20px] sm:rounded-[28px] p-2 sm:p-3.5 space-y-2 sm:space-y-3')} cursor-pointer group relative ${isSelected ? 'ring-2 ring-[var(--clay-terracotta)]' : ''}">
+              <div class="relative clay-recessed photo-skeleton ${frameAspect} overflow-hidden">
                 ${isDriveAlbum
-                  ? `<img data-drive-src="${escapeHtml(primarySrc)}" data-drive-fallback="${escapeHtml(fallbackSrc)}" alt="${escapeHtml(loc(photo.title))}" decoding="async" referrerpolicy="no-referrer" class="photo-fade w-full h-full object-cover group-hover:scale-105" />`
-                  : `<img src="${escapeHtml(primarySrc)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" onerror="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" class="photo-fade w-full h-full object-cover group-hover:scale-105" />`}
+                  ? `<img data-drive-src="${escapeHtml(primarySrc)}" data-drive-fallback="${escapeHtml(fallbackSrc)}" alt="${escapeHtml(loc(photo.title))}" decoding="async" referrerpolicy="no-referrer" class="${imgFit}" />`
+                  : `<img src="${escapeHtml(primarySrc)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" onerror="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" class="${imgFit}" />`}
                 ${isVideo ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/55 text-white flex items-center justify-center text-sm sm:text-base shadow-lg backdrop-blur-sm">▶</span></div><span class="px-2 py-0.5 rounded-lg font-mono-tech text-[9px] sm:text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 pointer-events-none">🎬 วิดีโอ</span>` : ''}
                 <button type="button" data-select-photo="${escapeHtml(photo.id)}" aria-label="Select photo"
                   class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity ${isCompact ? 'w-6 h-6 sm:w-7 sm:h-7 top-1.5 right-1.5 sm:top-2 sm:right-2 text-[10px] sm:text-xs' : 'w-7 h-7 sm:w-8 sm:h-8 top-2 right-2 sm:top-3 sm:right-3 text-xs'} rounded-full absolute flex items-center justify-center font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
@@ -4582,6 +4612,32 @@
         }
       }
 
+      async function downloadWebSizePhoto(photo) {
+        if (!photo || photo.mediaType === 'video') return downloadSinglePhoto(photo);
+        const webUrl = photo.downloadUrl
+          ? photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w2048&id=')
+          : (photo.url ? photo.url.replace(/=s0$/, '=w2048') : '');
+        const targetUrl = webUrl || photo.thumb || photo.url;
+        const fileLabel = safeFilename(loc(photo.title) || photo.id);
+        showToast('กำลังเตรียมไฟล์ขนาดโซเชียล (2048px)…');
+        try {
+          const res = await fetch(targetUrl, { mode: 'cors' });
+          if (!res.ok) throw new Error('HTTP error');
+          const blob = await res.blob();
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `myphotofam-web-${fileLabel}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          showToast('ดาวน์โหลดขนาดลงโซเชียล (2048px) เรียบร้อยแล้ว');
+        } catch {
+          window.open(targetUrl, '_blank', 'noopener');
+          showToast('เปิดภาพขนาด 2048px ในแท็บใหม่ — กดค้างหรือคลิกขวาเพื่อบันทึกได้เลยครับ');
+        }
+      }
+
       async function downloadPhotosAsZip(photos, zipName) {
         if (!photos.length) return;
         openModal('downloadModal');
@@ -5067,6 +5123,11 @@
           safeSet(localStorage, GRID_DENSITY_STORAGE_KEY, 'compact');
           renderAlbumDetail();
         });
+        on('gridDensityMasonryBtn', 'click', () => {
+          state.gridDensity = 'masonry';
+          safeSet(localStorage, GRID_DENSITY_STORAGE_KEY, 'masonry');
+          renderAlbumDetail();
+        });
         on('photoSortBtn', 'click', () => {
           state.photoSort = state.photoSort === 'desc' ? 'asc' : 'desc';
           renderAlbumDetail();
@@ -5167,10 +5228,21 @@
           const alb = getActiveAlbum();
           if (alb && alb.photos[state.lightboxIndex]) togglePhotoSelection(alb.photos[state.lightboxIndex].id);
         });
+        on('lightboxDownloadWebBtn', 'click', () => {
+          const alb = getActiveAlbum();
+          if (alb && alb.photos[state.lightboxIndex]) requireUnlock(() => downloadWebSizePhoto(alb.photos[state.lightboxIndex]));
+        });
         on('lightboxDownloadBtn', 'click', () => {
           const alb = getActiveAlbum();
           if (alb && alb.photos[state.lightboxIndex]) requireUnlock(() => downloadSinglePhoto(alb.photos[state.lightboxIndex]));
         });
+        on('backToTopBtn', 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        window.addEventListener('scroll', () => {
+          const docH = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+          if ($('scrollProgressBar')) $('scrollProgressBar').style.width = `${pct}%`;
+          if ($('backToTopBtn')) $('backToTopBtn').classList.toggle('hidden', window.scrollY < 360);
+        }, { passive: true });
 
         // Double-click zoom & mouse wheel zoom
         on('lightboxImg', 'dblclick', () => setLightboxZoom(state.lbZoom > 1 ? 1 : 2));
