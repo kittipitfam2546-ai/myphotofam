@@ -1078,8 +1078,8 @@
     <button type="button" id="downloadSelectedBtn" class="clay-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap">บันทึกรูปที่เลือก</button>
   </div>
 
-  <!-- ==================== FLOATING BACK TO TOP ==================== -->
-  <button type="button" id="floatingBackTopBtn" aria-label="Back to top" title="Back to top"
+  <!-- ==================== FLOATING BACK TO ALBUM TOP ==================== -->
+  <button type="button" id="floatingBackTopBtn" aria-label="กลับไปหัวอัลบั้ม" title="กลับไปหัวอัลบั้ม"
     class="fixed bottom-5 right-4 sm:right-6 z-30 w-11 h-11 rounded-full clay-card flex items-center justify-center text-base font-bold cursor-pointer transition-all duration-200 opacity-0 pointer-events-none translate-y-3 hover:scale-105">
     ↑
   </button>
@@ -5826,11 +5826,18 @@
         // Floating Back to Top button & Mobile Sticky Album Bar
         const backTopBtn = $('floatingBackTopBtn');
         const stickyBar = $('mobileStickyAlbumBar');
+        const getAlbumScrollTargetTop = () => {
+          const inAlbum = $('albumDetailView') && !$('albumDetailView').classList.contains('hidden');
+          const targetEl = inAlbum ? $('albumDetailView') : $('gallery');
+          if (!targetEl) return 0;
+          return Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 82);
+        };
         const updateScrollUI = () => {
           const dockVisible = $('selectionDock') && !$('selectionDock').classList.contains('hidden');
           const isMobileView = window.innerWidth < 768 || document.documentElement.classList.contains('force-mobile');
+          const albumTop = getAlbumScrollTargetTop();
           if (backTopBtn) {
-            const show = window.scrollY > 420;
+            const show = window.scrollY > albumTop + 220;
             backTopBtn.classList.toggle('opacity-0', !show);
             backTopBtn.classList.toggle('pointer-events-none', !show);
             backTopBtn.classList.toggle('translate-y-3', !show);
@@ -5841,7 +5848,7 @@
           }
           if (stickyBar) {
             const inAlbum = $('albumDetailView') && !$('albumDetailView').classList.contains('hidden');
-            const showSticky = inAlbum && window.scrollY > 260;
+            const showSticky = inAlbum && window.scrollY > albumTop + 180;
             stickyBar.classList.toggle('opacity-0', !showSticky);
             stickyBar.classList.toggle('pointer-events-none', !showSticky);
             stickyBar.classList.toggle('-translate-y-2', !showSticky);
@@ -5852,7 +5859,11 @@
         };
         window.addEventListener('scroll', updateScrollUI, { passive: true });
         window.addEventListener('resize', updateScrollUI, { passive: true });
-        if (backTopBtn) backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        if (backTopBtn) {
+          backTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: getAlbumScrollTargetTop(), behavior: 'smooth' });
+          });
+        }
         updateScrollUI();
       }
 
