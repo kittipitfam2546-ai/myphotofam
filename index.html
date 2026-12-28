@@ -785,13 +785,9 @@
       to { transform: translateX(160%); }
     }
     /* ==================== GALLERY & INTERACTION MICRO-ANIMATIONS ==================== */
-    @keyframes cardCascadeIn {
-      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
     @keyframes viewStageEnter {
-      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0.82; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
     @keyframes lbSlideFromRight {
       0% { opacity: 0; transform: translateX(34px) scale(0.97); }
@@ -818,8 +814,6 @@
       100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
     }
     .album-card-anim {
-      animation: cardCascadeIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: var(--anim-delay, 0ms);
       overflow: hidden;
     }
     .album-card-anim::after {
@@ -840,9 +834,7 @@
       transition: transform 0.12s ease;
     }
     .photo-card-anim {
-      animation: cardCascadeIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: var(--anim-delay, 0ms);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     }
     .photo-card-anim:hover {
       transform: translateY(-3px);
@@ -851,7 +843,7 @@
       transform: scale(0.975);
     }
     .view-stage-enter {
-      animation: viewStageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewStageEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .lb-slide-next {
       animation: lbSlideFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -2626,12 +2618,47 @@
         safeSet(localStorage, FAVORITES_STORAGE_KEY, JSON.stringify([...state.favorites]));
       }
 
+      function syncPhotoFavoriteUI(albumId, photoId) {
+        const alb = albums.find((a) => a.id === albumId);
+        if (!alb) return;
+        const favCount = getAlbumFavoritePhotos(alb).length;
+        if ($('detailAlbumMeta')) {
+          $('detailAlbumMeta').textContent = `${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}${favCount > 0 ? ` · ♥ ${favCount}` : ''}`;
+        }
+        if ($('filterFavPhotosBtn')) {
+          $('filterFavPhotosBtn').textContent = `♥ ${t('filterFavPhotos')} (${favCount})`;
+        }
+        if ($('downloadFavoritesBtn')) $('downloadFavoritesBtn').classList.toggle('hidden', favCount === 0);
+        if ($('copyFavNamesBtn')) $('copyFavNamesBtn').classList.toggle('hidden', favCount === 0);
+        const grid = $('albumPhotosGrid');
+        if (!grid) return;
+        const isFav = isPhotoFavorited(albumId, photoId);
+        const isCompact = state.gridDensity === 'compact';
+        grid.querySelectorAll('[data-fav-photo]').forEach((btn) => {
+          if (btn.getAttribute('data-fav-photo') !== photoId) return;
+          btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+          btn.textContent = isFav ? '♥' : '♡';
+          btn.style.color = isFav ? 'var(--clay-danger)' : 'var(--clay-text-muted)';
+          btn.classList.remove('opacity-100', 'opacity-85', 'opacity-0', 'sm:opacity-0', 'sm:group-hover:opacity-100');
+          if (isFav) {
+            btn.classList.add('opacity-100');
+          } else if (isCompact) {
+            btn.classList.add('opacity-0', 'sm:group-hover:opacity-100');
+          } else {
+            btn.classList.add('opacity-85', 'sm:opacity-0', 'sm:group-hover:opacity-100');
+          }
+        });
+      }
+
       function togglePhotoFavorite(albumId, photoId) {
         const key = favKey(albumId, photoId);
         if (state.favorites.has(key)) state.favorites.delete(key);
         else state.favorites.add(key);
         saveFavorites();
-        if (state.activeAlbumId === albumId) renderAlbumDetail();
+        if (state.activeAlbumId === albumId) {
+          if (state.showFavoritesOnly) renderAlbumDetail();
+          else syncPhotoFavoriteUI(albumId, photoId);
+        }
         if (state.lightboxIndex >= 0) {
           updateLightboxFavBtn();
           syncLightboxFilmstrip();
@@ -4192,10 +4219,37 @@
         });
       }
 
+      function syncPhotoSelectionUI() {
+        if ($('selectModeLabel')) {
+          $('selectModeLabel').textContent = state.selectMode ? t('selectMultiActive') : t('selectMulti');
+        }
+        if ($('mobileStickySelectLabel') && $('mobileStickySelectBtn')) {
+          $('mobileStickySelectLabel').textContent = state.selectMode ? 'เสร็จสิ้น' : 'เลือก';
+          $('mobileStickySelectBtn').classList.toggle('clay-btn-primary', state.selectMode);
+          $('mobileStickySelectBtn').classList.toggle('clay-pill', !state.selectMode);
+        }
+        const grid = $('albumPhotosGrid');
+        if (!grid) return;
+        grid.querySelectorAll('[data-select-photo]').forEach((btn) => {
+          const pid = btn.getAttribute('data-select-photo');
+          const isSelected = state.selectedIds.has(pid);
+          const card = btn.closest('[data-photo-idx]');
+          if (card) {
+            card.classList.toggle('ring-2', isSelected);
+            card.classList.toggle('ring-[var(--clay-terracotta)]', isSelected);
+          }
+          btn.classList.toggle('opacity-100', state.selectMode || isSelected);
+          btn.classList.toggle('opacity-0', !(state.selectMode || isSelected));
+          btn.classList.toggle('group-hover:opacity-100', !(state.selectMode || isSelected));
+          btn.classList.toggle('clay-btn-primary', isSelected);
+          btn.classList.toggle('clay-card', !isSelected);
+        });
+      }
+
       function togglePhotoSelection(photoId) {
         if (state.selectedIds.has(photoId)) state.selectedIds.delete(photoId);
         else state.selectedIds.add(photoId);
-        renderAlbumDetail();
+        syncPhotoSelectionUI();
         if (state.lightboxIndex >= 0) {
           updateLightboxSelectBtn();
           syncLightboxFilmstrip();
@@ -5892,7 +5946,7 @@
         on('toggleSelectModeBtn', 'click', () => {
           state.selectMode = !state.selectMode;
           if (!state.selectMode) state.selectedIds.clear();
-          renderAlbumDetail();
+          syncPhotoSelectionUI();
           updateSelectionDock();
         });
         on('selectAllInAlbumBtn', 'click', () => {
@@ -5900,12 +5954,12 @@
           if (!alb) return;
           const pool = state.showFavoritesOnly ? getAlbumFavoritePhotos(alb) : alb.photos;
           pool.forEach((p) => state.selectedIds.add(p.id));
-          renderAlbumDetail();
+          syncPhotoSelectionUI();
           updateSelectionDock();
         });
         on('clearSelectionBtn', 'click', () => {
           state.selectedIds.clear();
-          renderAlbumDetail();
+          syncPhotoSelectionUI();
           updateSelectionDock();
         });
         on('downloadSelectedBtn', 'click', () => {
