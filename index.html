@@ -756,7 +756,7 @@
           </div>
           <div class="flex items-center justify-between gap-3">
             <span class="text-muted shrink-0" data-i18n="metaContact">ติดต่อ</span>
-            <button type="button" id="storyContactBtn" class="font-semibold text-right hover:underline cursor-pointer" style="color: var(--clay-terracotta);">FB: kittipit mui</button>
+            <button type="button" id="storyContactBtn" class="font-semibold text-right hover:underline cursor-pointer" style="color: var(--clay-terracotta);">FB: kittipit mul</button>
           </div>
         </div>
       </div>
@@ -956,7 +956,7 @@
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" style="color: var(--clay-terracotta);">
               <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46H15.2c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z" />
             </svg>
-            <span>FB: kittipit mui</span>
+            <span>FB: kittipit mul</span>
           </button>
           <span class="text-sub" data-i18n="footerNote">ไฟล์ความละเอียดเต็มสงวนสิทธิ์สำหรับคนในกลุ่ม</span>
           <button type="button" id="footerLockBtn" class="hidden text-[var(--clay-terracotta)] hover:underline cursor-pointer" data-i18n="lockAgain">ล็อกรหัสอีกครั้ง</button>
@@ -1753,7 +1753,7 @@
           toastCoverUpdated: 'อัปเดตรูปหน้าปกอัลบั้มแล้ว',
           toastDownloadDone: 'เริ่มดาวน์โหลดไฟล์เรียบร้อยแล้ว',
           toastZipFallback: 'ใช้ระบบรวมไฟล์ .ZIP สำรองในเครื่องเรียบร้อยแล้ว',
-          toastContactCopied: 'คัดลอกชื่อ Facebook: kittipit mui แล้ว',
+          toastContactCopied: 'คัดลอกชื่อ Facebook: kittipit mul แล้ว',
           shareAlbumBtn: 'แชร์อัลบั้ม',
           toastAlbumLinkCopied: 'คัดลอกลิงก์อัลบั้มแล้ว — ส่งเข้า LINE / Facebook ได้เลย',
           sharePhotoBtn: 'แชร์รูปนี้',
@@ -1900,7 +1900,7 @@
           toastCoverUpdated: 'Album cover updated',
           toastDownloadDone: 'Download started',
           toastZipFallback: 'Used built-in .ZIP bundler',
-          toastContactCopied: 'Copied Facebook: kittipit mui',
+          toastContactCopied: 'Copied Facebook: kittipit mul',
           shareAlbumBtn: 'Share Album',
           toastAlbumLinkCopied: 'Album link copied to clipboard',
           sharePhotoBtn: 'Share Photo',
@@ -4662,7 +4662,7 @@
         on('langThBtn', 'click', () => { state.lang = 'th'; applyTranslations(); });
         on('langEnBtn', 'click', () => { state.lang = 'en'; applyTranslations(); });
         const copyContact = () => {
-          copyTextToClipboard('kittipit mui');
+          copyTextToClipboard('kittipit mul');
           showToast(t('toastContactCopied'));
         };
         on('footerContactBtn', 'click', copyContact);
