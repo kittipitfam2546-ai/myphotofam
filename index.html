@@ -900,6 +900,8 @@
           </div>
         </div>
 
+        <div id="albumSubfolderBar" class="hidden flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
         <div id="albumPhotosGrid" class="photos-grid is-compact grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-3.5"></div>
       </div>
     </section>
@@ -3173,11 +3175,14 @@
         return parseHashRoute().albumId;
       }
 
+      let activeSubFolder = 'all';
+
       function openAlbum(albumId, opts = {}) {
         const alb = albums.find((a) => a.id === albumId);
         if (!alb) return;
         state.activeAlbumId = albumId;
         state.showFavoritesOnly = false;
+        activeSubFolder = 'all';
         state.selectedIds.clear();
         state.selectMode = false;
         if ($('albumsHeader')) $('albumsHeader').classList.add('hidden');
@@ -3279,7 +3284,9 @@
           $('copyFavNamesBtn').classList.toggle('hidden', favCount === 0);
         }
 
+        const subBar = $('albumSubfolderBar');
         if (alb.source === 'drive' && alb.isLoadingPhotos) {
+          if (subBar) { subBar.classList.add('hidden'); subBar.innerHTML = ''; }
           grid.innerHTML = Array.from({ length: 12 }).map(() => `
             <div class="clay-card ${isCompact ? 'rounded-[14px] sm:rounded-[20px] p-1 sm:p-2' : 'rounded-[20px] sm:rounded-[28px] p-2 sm:p-3.5'}">
               <div class="photo-skeleton ${isCompact ? 'rounded-[11px] sm:rounded-[14px] aspect-square sm:aspect-[4/3]' : 'rounded-[14px] sm:rounded-[20px] aspect-[4/3]'}"></div>
@@ -3288,18 +3295,61 @@
         }
 
         if (!alb.photos.length) {
+          if (subBar) { subBar.classList.add('hidden'); subBar.innerHTML = ''; }
           grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center text-sm text-sub">${escapeHtml(t('emptyPhotos'))}</div>`;
           return;
         }
 
+        const subCounts = new Map();
+        let rootCount = 0;
+        alb.photos.forEach((p) => {
+          const sf = (p.subFolder || '').trim();
+          if (sf) subCounts.set(sf, (subCounts.get(sf) || 0) + 1);
+          else rootCount++;
+        });
+        const subList = Array.from(subCounts.keys()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+        if (activeSubFolder !== 'all' && activeSubFolder !== '__root__' && !subCounts.has(activeSubFolder)) {
+          activeSubFolder = 'all';
+        }
+        if (subBar) {
+          if (subList.length > 0) {
+            const pills = [
+              { key: 'all', label: `ทั้งหมด (${alb.photos.length})` },
+              ...(rootCount > 0 ? [{ key: '__root__', label: `📁 หน้าหลัก (${rootCount})` }] : []),
+              ...subList.map((sf) => ({ key: sf, label: `📁 ${sf} (${subCounts.get(sf)})` }))
+            ];
+            subBar.classList.remove('hidden');
+            subBar.innerHTML = pills.map((item) => `
+              <button type="button" data-subfolder-filter="${escapeHtml(item.key)}"
+                class="${activeSubFolder === item.key ? 'clay-btn-primary' : 'clay-pill'} px-3 py-1.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0">
+                ${escapeHtml(item.label)}
+              </button>`).join('');
+            subBar.querySelectorAll('[data-subfolder-filter]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                activeSubFolder = btn.dataset.subfolderFilter || 'all';
+                renderAlbumDetail();
+              });
+            });
+          } else {
+            subBar.classList.add('hidden');
+            subBar.innerHTML = '';
+          }
+        }
+
         const displayEntries = alb.photos
           .map((photo, idx) => ({ photo, idx }))
-          .filter(({ photo }) => !state.showFavoritesOnly || isPhotoFavorited(alb.id, photo.id));
+          .filter(({ photo }) => {
+            if (state.showFavoritesOnly && !isPhotoFavorited(alb.id, photo.id)) return false;
+            if (activeSubFolder === 'all') return true;
+            const sf = (photo.subFolder || '').trim();
+            if (activeSubFolder === '__root__') return !sf;
+            return sf === activeSubFolder;
+          });
         if (state.photoSort === 'desc') displayEntries.reverse();
 
         if (!displayEntries.length) {
           grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center space-y-3"><p class="text-sm text-sub">${escapeHtml(t('emptyFavorites'))}</p><button type="button" id="emptyShowAllBtn" class="clay-pill px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${escapeHtml(t('showAllPhotosBtn'))}</button></div>`;
-          on('emptyShowAllBtn', 'click', () => { state.showFavoritesOnly = false; renderAlbumDetail(); });
+          on('emptyShowAllBtn', 'click', () => { state.showFavoritesOnly = false; activeSubFolder = 'all'; renderAlbumDetail(); });
           return;
         }
 
