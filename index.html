@@ -1020,23 +1020,29 @@
 
   <!-- ==================== ALBUM QR CODE MODAL ==================== -->
   <div id="qrAlbumModal" role="dialog" aria-modal="true" aria-hidden="true"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4">
     <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-modal="qrAlbumModal"></div>
-    <div class="modal-spring relative z-10 w-full max-w-md clay-card rounded-[32px] p-6 sm:p-7 space-y-4 text-center">
+    <div class="modal-spring modal-scroll relative z-10 w-full max-w-md max-h-[92vh] clay-card rounded-[32px] p-5 sm:p-7 space-y-3.5 text-center">
       <button type="button" data-close-modal="qrAlbumModal" aria-label="Close"
         class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
-      <div class="space-y-1 pr-6 pl-6">
+      <div class="space-y-1 pr-8 pl-8">
         <p class="font-mono-tech text-[10px] uppercase tracking-widest text-muted" data-i18n="qrModalEyebrow">สแกนเพื่อเปิดอัลบั้ม</p>
-        <h3 id="qrAlbumTitle" class="font-serif-editorial text-2xl font-semibold"></h3>
+        <h3 id="qrAlbumTitle" class="font-serif-editorial text-xl sm:text-2xl font-semibold leading-snug"></h3>
         <p id="qrAlbumMeta" class="font-mono-tech text-[11px] text-sub"></p>
       </div>
-      <div class="clay-recessed rounded-[26px] p-3 flex items-center justify-center">
-        <canvas id="qrAlbumCanvas" width="760" height="920" class="w-full max-w-[290px] h-auto rounded-[20px] shadow-sm"></canvas>
+      <div class="flex items-center justify-center gap-1.5">
+        <button type="button" data-qr-theme="cream" class="clay-btn-primary px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Warm Cream</button>
+        <button type="button" data-qr-theme="dark" class="clay-pill px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Dark Cinema</button>
+        <button type="button" data-qr-theme="terracotta" class="clay-pill px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">Terracotta</button>
+      </div>
+      <div class="clay-recessed rounded-[26px] p-2.5 flex items-center justify-center">
+        <canvas id="qrAlbumCanvas" width="1080" height="1350" class="w-full max-w-[270px] sm:max-w-[295px] h-auto rounded-[20px] shadow-sm"></canvas>
       </div>
       <p id="qrAlbumUrl" class="clay-recessed px-3.5 py-2 rounded-xl font-mono-tech text-[11px] text-sub truncate select-all"></p>
       <div class="flex flex-wrap items-center justify-center gap-2">
-        <button type="button" id="qrCopyUrlBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrCopyLinkBtn">คัดลอกลิงก์</button>
-        <button type="button" id="qrDownloadBtn" class="clay-btn-primary px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrDownloadBtn">ดาวน์โหลด QR Code (.PNG)</button>
+        <button type="button" id="qrCopyUrlBtn" class="clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrCopyLinkBtn">คัดลอกลิงก์</button>
+        <button type="button" id="qrNativeShareBtn" class="clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">📤 แชร์ทันที</button>
+        <button type="button" id="qrDownloadBtn" class="clay-btn-primary px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrDownloadBtn">ดาวน์โหลดการ์ด QR (.PNG)</button>
       </div>
     </div>
   </div>
@@ -2479,6 +2485,7 @@
                 <p class="text-xs sm:text-sm text-sub line-clamp-2">${escapeHtml(loc(featured.subtitle))}</p>
                 <div class="flex flex-wrap items-center gap-2 pt-1">
                   <span class="clay-btn-primary px-4 sm:px-5 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5">เปิดดูอัลบั้ม <span>→</span></span>
+                  <button type="button" data-share-qr="${escapeHtml(featured.id)}" class="clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">📤 แชร์ / QR</button>
                   <button type="button" data-design-cover="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">🎨 แต่งปก</button>
                   <button type="button" data-pin-album="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${isManualPin ? '📌 เลิกปักหมุด' : '📌 ปักหมุดอัลบั้มนี้'}</button>
                 </div>
@@ -2488,6 +2495,12 @@
 
         slot.querySelectorAll('[data-open-album]').forEach((card) => {
           card.addEventListener('click', () => openAlbum(card.getAttribute('data-open-album')));
+        });
+        slot.querySelectorAll('[data-share-qr]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openQrAlbumModal(btn.getAttribute('data-share-qr'));
+          });
         });
         slot.querySelectorAll('[data-design-cover]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
@@ -2592,6 +2605,12 @@
         grid.querySelectorAll('[data-open-album]').forEach((card) => {
           card.addEventListener('click', () => openAlbum(card.getAttribute('data-open-album')));
         });
+        grid.querySelectorAll('[data-share-qr]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openQrAlbumModal(btn.getAttribute('data-share-qr'));
+          });
+        });
         grid.querySelectorAll('[data-pin-album]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -2684,11 +2703,14 @@
 
         const isPinned = pinnedAlbumId === alb.id;
         const ownerControls = interactive ? `
-          <div class="owner-only flex items-center gap-1">
-            <button type="button" data-pin-album="${escapeHtml(alb.id)}" title="${isPinned ? 'ยกเลิกปักหมุด' : 'ปักหมุดอัลบั้มเด่น'}" class="${isPinned ? 'clay-btn-primary' : 'clay-card'} w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">📌</button>
-            <button type="button" data-design-cover="${escapeHtml(alb.id)}" title="แต่งหน้าปกกราฟิก" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">🎨</button>
-            <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
-            <button type="button" data-delete-album="${escapeHtml(alb.id)}" title="Delete album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs text-[var(--clay-danger)] hover:scale-105 cursor-pointer">✕</button>
+          <div class="flex items-center gap-1">
+            <button type="button" data-share-qr="${escapeHtml(alb.id)}" title="แชร์อัลบั้ม / การ์ด QR Code" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-[11px] hover:scale-105 cursor-pointer">📤</button>
+            <div class="owner-only flex items-center gap-1">
+              <button type="button" data-pin-album="${escapeHtml(alb.id)}" title="${isPinned ? 'ยกเลิกปักหมุด' : 'ปักหมุดอัลบั้มเด่น'}" class="${isPinned ? 'clay-btn-primary' : 'clay-card'} w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">📌</button>
+              <button type="button" data-design-cover="${escapeHtml(alb.id)}" title="แต่งหน้าปกกราฟิก" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">🎨</button>
+              <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
+              <button type="button" data-delete-album="${escapeHtml(alb.id)}" title="Delete album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs text-[var(--clay-danger)] hover:scale-105 cursor-pointer">✕</button>
+            </div>
           </div>` : '';
 
         const buildImg = (extraClass = '') => {
@@ -4187,17 +4209,70 @@
         return `${base}#album=${encodeURIComponent(alb.id)}`;
       }
 
-      function renderAlbumQrCard(canvas, alb, shareUrl) {
+      let qrModalAlbumId = null;
+      let qrCardTheme = 'cream';
+      let qrLogoCache = null;
+
+      function getQrTargetAlbum() {
+        if (qrModalAlbumId) {
+          const found = albums.find((a) => a.id === qrModalAlbumId);
+          if (found) return found;
+        }
+        return getActiveAlbum();
+      }
+
+      function loadQrBrandLogo() {
+        if (qrLogoCache) return Promise.resolve(qrLogoCache);
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => { qrLogoCache = img; resolve(img); };
+          img.onerror = () => resolve(null);
+          img.src = 'assets/my-photo-fam-logo-transparent.png';
+        });
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+        const chars = Array.from(String(text || '').trim());
+        const lines = [];
+        let line = '';
+        for (let i = 0; i < chars.length; i++) {
+          const test = line + chars[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = chars[i];
+            if (lines.length === maxLines - 1) {
+              let rest = line + chars.slice(i + 1).join('');
+              while (rest.length > 1 && ctx.measureText(rest + '…').width > maxWidth) rest = rest.slice(0, -1);
+              lines.push(rest + (rest.length < (line + chars.slice(i + 1).join('')).length ? '…' : ''));
+              return lines;
+            }
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      async function renderAlbumQrCard(canvas, alb, shareUrl) {
         if (!canvas || !alb) return;
         const ctx = canvas.getContext('2d');
         const W = canvas.width;
         const H = canvas.height;
         const qr = SimpleQR.encode(shareUrl);
+        const logoImg = await loadQrBrandLogo();
 
-        ctx.fillStyle = '#f4f1ea';
+        const palettes = {
+          cream: { outer: '#f3ede2', card: '#fffdf9', border: '#e5dacb', pillBg: '#f6e7df', pillText: '#b85a3f', title: '#26211e', sub: '#7c736b', qrBorder: '#ece3d6', qrDot: '#1f1b18', hint: '#26211e', url: '#8b8178' },
+          dark: { outer: '#141210', card: '#1f1c19', border: '#332d27', pillBg: '#322620', pillText: '#e69b7e', title: '#f8f4ee', sub: '#b3a89d', qrBorder: '#ffffff', qrDot: '#181512', hint: '#f4eee6', url: '#9a9086' },
+          terracotta: { outer: '#b3573d', card: '#c86d51', border: '#dc8a70', pillBg: 'rgba(255,255,255,0.18)', pillText: '#fffaf5', title: '#ffffff', sub: '#fceae2', qrBorder: '#ffffff', qrDot: '#261e1a', hint: '#ffffff', url: '#f7dfd4' }
+        };
+        const pal = palettes[qrCardTheme] || palettes.cream;
+
+        ctx.fillStyle = pal.outer;
         ctx.fillRect(0, 0, W, H);
 
-        const pad = 34;
+        const pad = 48;
         const drawRoundedRect = (x, y, w, h, r) => {
           ctx.beginPath();
           ctx.moveTo(x + r, y);
@@ -4207,43 +4282,69 @@
           ctx.arcTo(x, y, x + w, y, r);
           ctx.closePath();
         };
-        drawRoundedRect(pad, pad, W - pad * 2, H - pad * 2, 36);
-        ctx.fillStyle = '#ffffff';
+
+        drawRoundedRect(pad, pad, W - pad * 2, H - pad * 2, 52);
+        ctx.fillStyle = pal.card;
         ctx.fill();
-        ctx.strokeStyle = '#e5dfd4';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 3;
         ctx.stroke();
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#c86d51';
-        ctx.font = '600 18px "JetBrains Mono", monospace';
-        ctx.fillText('MY PHOTO · EVENT ARCHIVE', W / 2, 98);
+        let cursorY = 128;
+        if (logoImg && qrCardTheme === 'cream') {
+          const logoH = 84;
+          const logoW = Math.round((logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight)) * logoH);
+          ctx.drawImage(logoImg, Math.round((W - logoW) / 2), 92, logoW, logoH);
+          cursorY = 212;
+        } else {
+          ctx.fillStyle = pal.pillText;
+          ctx.font = '700 28px "Playfair Display", Georgia, serif';
+          ctx.fillText('my photo fam', W / 2, 134);
+          ctx.fillStyle = pal.sub;
+          ctx.font = '600 18px "JetBrains Mono", monospace';
+          ctx.fillText('PHOTO ARCHIVE', W / 2, 168);
+          cursorY = 212;
+        }
+
+        const countText = (alb.source === 'drive' && !alb.lazyLoaded && !alb.photos.length)
+          ? 'Google Drive'
+          : `${alb.photos.length} ${t('photosUnit')}`;
+        const badgeText = `${alb.code || 'ALBUM'}  ·  ${alb.date || ''}  ·  ${countText}`;
+        ctx.font = '600 21px "JetBrains Mono", monospace';
+        const badgeW = Math.min(W - 180, ctx.measureText(badgeText).width + 54);
+        drawRoundedRect((W - badgeW) / 2, cursorY, badgeW, 48, 24);
+        ctx.fillStyle = pal.pillBg;
+        ctx.fill();
+        ctx.fillStyle = pal.pillText;
+        ctx.fillText(badgeText, W / 2, cursorY + 31);
 
         const titleText = loc(alb.title);
-        ctx.fillStyle = '#2a2623';
-        ctx.font = titleText.length > 22 ? '600 32px "Noto Sans Thai", sans-serif' : '600 40px "Noto Sans Thai", sans-serif';
-        ctx.fillText(titleText.slice(0, 36), W / 2, 152);
-
-        ctx.fillStyle = '#7c746c';
-        ctx.font = '500 18px "JetBrains Mono", monospace';
-        ctx.fillText(`${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}`, W / 2, 190);
+        ctx.fillStyle = pal.title;
+        ctx.font = titleText.length > 26 ? '700 42px "Noto Sans Thai", sans-serif' : '700 50px "Noto Sans Thai", sans-serif';
+        const titleLines = wrapCanvasText(ctx, titleText, W - 200, 2);
+        let titleY = cursorY + 110;
+        titleLines.forEach((line) => {
+          ctx.fillText(line, W / 2, titleY);
+          titleY += 58;
+        });
 
         const quiet = 4;
         const totalMods = qr.size + quiet * 2;
-        const maxQrPx = 520;
-        const modPx = Math.max(4, Math.floor(maxQrPx / totalMods));
+        const maxQrPx = 620;
+        const modPx = Math.max(6, Math.floor(maxQrPx / totalMods));
         const qrBoxPx = modPx * totalMods;
         const qrX = Math.floor((W - qrBoxPx) / 2);
-        const qrY = 225;
+        const qrY = Math.max(titleY + 16, 445);
 
-        drawRoundedRect(qrX - 14, qrY - 14, qrBoxPx + 28, qrBoxPx + 28, 24);
+        drawRoundedRect(qrX - 24, qrY - 24, qrBoxPx + 48, qrBoxPx + 48, 36);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
-        ctx.strokeStyle = '#ede8df';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.qrBorder;
+        ctx.lineWidth = 3;
         ctx.stroke();
 
-        ctx.fillStyle = '#1f1d1b';
+        ctx.fillStyle = pal.qrDot;
         for (let r = 0; r < qr.size; r++) {
           for (let c = 0; c < qr.size; c++) {
             if (qr.modules[r][c]) {
@@ -4252,39 +4353,78 @@
           }
         }
 
-        const hintY = qrY + qrBoxPx + 62;
-        ctx.fillStyle = '#2a2623';
-        ctx.font = '600 22px "Noto Sans Thai", sans-serif';
-        ctx.fillText(t('qrCardHint'), W / 2, hintY);
+        const hintY = qrY + qrBoxPx + 82;
+        ctx.fillStyle = pal.hint;
+        ctx.font = '600 30px "Noto Sans Thai", sans-serif';
+        ctx.fillText(t('qrCardHint') || 'สแกน QR Code เพื่อเปิดดูและดาวน์โหลดรูปภาพ', W / 2, hintY);
 
-        const displayUrl = shareUrl.replace(/^https?:\/\//, '');
-        ctx.fillStyle = '#8b8279';
-        ctx.font = '500 15px "JetBrains Mono", monospace';
-        ctx.fillText(displayUrl.length > 56 ? displayUrl.slice(0, 53) + '...' : displayUrl, W / 2, hintY + 34);
+        const displayUrl = shareUrl.replace(/^[a-z]+:\/\//i, '');
+        ctx.fillStyle = pal.url;
+        ctx.font = '500 20px "JetBrains Mono", monospace';
+        ctx.fillText(displayUrl.length > 52 ? displayUrl.slice(0, 49) + '...' : displayUrl, W / 2, hintY + 46);
       }
 
-      function openQrAlbumModal() {
-        const alb = getActiveAlbum();
+      function updateQrThemeButtons() {
+        document.querySelectorAll('[data-qr-theme]').forEach((btn) => {
+          const active = btn.getAttribute('data-qr-theme') === qrCardTheme;
+          btn.className = `${active ? 'clay-btn-primary' : 'clay-pill'} px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer`;
+        });
+      }
+
+      function openQrAlbumModal(albumId) {
+        const alb = (typeof albumId === 'string' && albumId) ? albums.find((a) => a.id === albumId) : getActiveAlbum();
         if (!alb) return;
+        qrModalAlbumId = alb.id;
         const shareUrl = getAlbumShareUrl(alb);
+        const countText = (alb.source === 'drive' && !alb.lazyLoaded && !alb.photos.length)
+          ? 'Google Drive'
+          : `${alb.photos.length} ${t('photosUnit')}`;
         if ($('qrAlbumTitle')) $('qrAlbumTitle').textContent = loc(alb.title);
-        if ($('qrAlbumMeta')) $('qrAlbumMeta').textContent = `${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}`;
+        if ($('qrAlbumMeta')) $('qrAlbumMeta').textContent = `${alb.code} · ${alb.date} · ${countText}`;
         if ($('qrAlbumUrl')) $('qrAlbumUrl').textContent = shareUrl;
+        updateQrThemeButtons();
         renderAlbumQrCard($('qrAlbumCanvas'), alb, shareUrl);
         openModal('qrAlbumModal');
       }
 
       function downloadAlbumQrPng() {
-        const alb = getActiveAlbum();
+        const alb = getQrTargetAlbum();
         const canvas = $('qrAlbumCanvas');
         if (!alb || !canvas) return;
         const a = document.createElement('a');
         a.href = canvas.toDataURL('image/png');
-        a.download = `myphoto-qr-${safeFilename(alb.id)}.png`;
+        a.download = `myphotofam-qr-${safeFilename(alb.code || alb.id)}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         showToast(t('toastQrDownloaded'));
+      }
+
+      async function shareAlbumQrCard() {
+        const alb = getQrTargetAlbum();
+        const canvas = $('qrAlbumCanvas');
+        if (!alb) return;
+        const shareUrl = getAlbumShareUrl(alb);
+        const title = `${loc(alb.title)} — my photo fam`;
+        const text = `ดูและดาวน์โหลดรูปภาพกิจกรรม: ${loc(alb.title)}`;
+        if (navigator.share && canvas) {
+          try {
+            const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+            if (blob && navigator.canShare) {
+              const file = new File([blob], `myphotofam-qr-${safeFilename(alb.code || alb.id)}.png`, { type: 'image/png' });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ title, text, url: shareUrl, files: [file] });
+                return;
+              }
+            }
+            await navigator.share({ title, text, url: shareUrl });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        copyTextToClipboard(shareUrl);
+        showToast(t('toastAlbumLinkCopied'));
       }
 
       // ==================== DOWNLOADS (SINGLE & .ZIP WITH FALLBACK) ====================
@@ -4714,14 +4854,23 @@
           copyTextToClipboard(shareUrl);
           showToast(t('toastAlbumLinkCopied'));
         });
-        on('detailQrAlbumBtn', 'click', openQrAlbumModal);
+        on('detailQrAlbumBtn', 'click', () => openQrAlbumModal());
         on('qrCopyUrlBtn', 'click', () => {
-          const alb = getActiveAlbum();
+          const alb = getQrTargetAlbum();
           if (!alb) return;
           copyTextToClipboard(getAlbumShareUrl(alb));
           showToast(t('toastAlbumLinkCopied'));
         });
+        on('qrNativeShareBtn', 'click', shareAlbumQrCard);
         on('qrDownloadBtn', 'click', downloadAlbumQrPng);
+        document.querySelectorAll('[data-qr-theme]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            qrCardTheme = btn.getAttribute('data-qr-theme') || 'cream';
+            updateQrThemeButtons();
+            const alb = getQrTargetAlbum();
+            if (alb) renderAlbumQrCard($('qrAlbumCanvas'), alb, getAlbumShareUrl(alb));
+          });
+        });
         window.addEventListener('hashchange', syncFromHash);
         on('albumSearchInput', 'input', (e) => {
           state.albumSearch = e.target.value;
