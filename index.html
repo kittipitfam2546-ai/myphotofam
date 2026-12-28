@@ -1555,7 +1555,7 @@
       const OWNER_SESSION_KEY = 'myphoto_owner_mode_unlocked';
       const STANDEE_STORAGE_KEY = 'myphoto_standee_layout_v1';
       const CONFIG_STORAGE_KEY = 'myphoto_site_config_v1';
-      const ALBUMS_STORAGE_KEY = 'myphoto_albums_v3';
+      const ALBUMS_STORAGE_KEY = 'myphoto_albums_v4';
       const ALBUM_COVERS_STORAGE_KEY = 'myphoto_album_covers_v1';
       const FAVORITES_STORAGE_KEY = 'myphoto_favorites_v1';
       const GRID_DENSITY_STORAGE_KEY = 'myphoto_grid_density_v1';
@@ -1563,29 +1563,7 @@
       const THEME_STORAGE_KEY = 'myphoto_theme_v1';
 
       // ==================== DEFAULT ALBUMS ====================
-      const DEFAULT_ALBUMS = [
-        {
-          id: 'alb-christmas',
-          code: 'ALBUM 01',
-          date: '25 DEC 2026',
-          title: { th: 'Christmas 2026', en: 'Christmas 2026' },
-          subtitle: {
-            th: 'รวมภาพความทรงจำบรรยากาศวันคริสต์มาส',
-            en: 'Christmas celebration moments & memories'
-          },
-          cover: 'albums/christmas/thumbs/christmas-001.webp',
-          photos: Array.from({ length: 50 }, (_, i) => {
-            const num = String(i + 1).padStart(3, '0');
-            return {
-              id: `xmas-${num}`,
-              title: { th: `Christmas #${num}`, en: `Christmas #${num}` },
-              camera: 'FULL-RES ARCHIVE',
-              thumb: `albums/christmas/thumbs/christmas-${num}.webp`,
-              url: `albums/christmas/christmas-${num}.jpg`
-            };
-          })
-        }
-      ];
+      const DEFAULT_ALBUMS = [];
 
       // ==================== TRANSLATIONS ====================
       const I18N = {
