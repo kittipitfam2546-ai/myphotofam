@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>my photo fam — Photo Archive</title>
   <meta name="description" content="my photo fam — คลังภาพความทรงจำแยกตามอัลบั้ม พร้อมระบบเลือกหลายภาพและดาวน์โหลดไฟล์ความละเอียดเต็ม (.ZIP)" />
   <meta name="theme-color" content="#efede8" />
@@ -454,13 +454,64 @@
         font-size: 11px;
       }
       #lightboxActionsRow {
-        flex-wrap: nowrap;
-        overflow-x: auto;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.4rem;
         width: 100%;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 2px;
+        overflow: visible;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
       }
-      #lightboxActionsRow > * { flex-shrink: 0; }
+      #lightboxActionsRow > button {
+        justify-content: center;
+        text-align: center;
+        padding: 0.55rem 0.35rem;
+        font-size: 11px;
+      }
+      #lightboxFavBtn, #lightboxShareBtn, #lightboxSelectBtn { grid-column: span 2; }
+      #lightboxDownloadWebBtn, #lightboxDownloadBtn { grid-column: span 3; }
+      #selectionDock {
+        left: 0.75rem !important;
+        right: 0.75rem !important;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+        transform: none !important;
+        max-width: none !important;
+        border-radius: 24px !important;
+        padding: 0.65rem 0.75rem !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.5rem !important;
+      }
+      #selectionDock .dock-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        width: 100%;
+      }
+      #selectionDock #downloadSelectedBtn {
+        width: 100%;
+        justify-content: center;
+        padding-top: 0.65rem;
+        padding-bottom: 0.65rem;
+      }
+      .mobile-bottom-sheet {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      .mobile-bottom-sheet .mobile-sheet-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 28px 28px 0 0 !important;
+        max-height: 88vh !important;
+        padding-top: 0.85rem !important;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+        animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+    .dock-top-row { display: contents; }
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); opacity: 0.85; }
+      to { transform: translateY(0); opacity: 1; }
     }
 
     /* Mobile Preview Mode (390px) */
@@ -479,7 +530,19 @@
     html.force-mobile #viewportToggleBtn,
     html.force-mobile .desktop-nav-links,
     html.force-mobile .mobile-hide-label,
+    html.force-mobile #copySelectedNamesBtn,
     html.force-mobile #downloadAlbumAllBtn { display: none !important; }
+    html.force-mobile #lightboxActionsRow { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 0.4rem !important; width: 100% !important; overflow: visible !important; }
+    html.force-mobile #lightboxActionsRow > button { justify-content: center !important; text-align: center !important; padding: 0.55rem 0.35rem !important; font-size: 11px !important; }
+    html.force-mobile #lightboxFavBtn, html.force-mobile #lightboxShareBtn, html.force-mobile #lightboxSelectBtn { grid-column: span 2 !important; }
+    html.force-mobile #lightboxDownloadWebBtn, html.force-mobile #lightboxDownloadBtn { grid-column: span 3 !important; }
+    html.force-mobile #selectionDock { width: min(366px, calc(100vw - 1.5rem)) !important; max-width: 366px !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: 1rem !important; border-radius: 24px !important; padding: 0.65rem 0.75rem !important; flex-direction: column !important; align-items: stretch !important; gap: 0.5rem !important; }
+    html.force-mobile #selectionDock .dock-top-row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.4rem !important; width: 100% !important; }
+    html.force-mobile #selectionDock #downloadSelectedBtn { width: 100% !important; justify-content: center !important; padding-top: 0.65rem !important; padding-bottom: 0.65rem !important; }
+    html.force-mobile .mobile-bottom-sheet { align-items: flex-end !important; padding: 0 !important; }
+    html.force-mobile .mobile-bottom-sheet .mobile-sheet-panel { width: 100% !important; max-width: 390px !important; margin: 0 auto !important; border-radius: 28px 28px 0 0 !important; max-height: 85vh !important; padding-top: 0.85rem !important; animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    html.force-mobile .mobile-sheet-handle { display: block !important; }
+    html.force-mobile #mobileStickyAlbumBar { display: flex !important; width: min(366px, calc(100vw - 1.5rem)) !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
     html.force-mobile .hero-grid { display: flex !important; flex-direction: column-reverse !important; gap: 1.5rem !important; }
     html.force-mobile .story-grid { grid-template-columns: 1fr !important; gap: 1.25rem !important; }
     html.force-mobile .story-grid > * { grid-column: 1 / -1 !important; width: 100% !important; }
@@ -992,13 +1055,27 @@
     </section>
   </main>
 
+  <!-- ==================== MOBILE COMPACT STICKY ALBUM BAR ==================== -->
+  <div id="mobileStickyAlbumBar" class="fixed top-[68px] left-3 right-3 z-30 md:hidden clay-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-lg transition-all duration-200 opacity-0 pointer-events-none -translate-y-2">
+    <button type="button" id="mobileStickyBackBtn" class="clay-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer">← กลับ</button>
+    <span id="mobileStickyTitle" class="font-serif-editorial text-xs font-semibold truncate flex-1 text-center"></span>
+    <button type="button" id="mobileStickySelectBtn" class="clay-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer">
+      <span class="w-3.5 h-3.5 rounded-full inline-flex items-center justify-center text-[9px]" style="background: var(--clay-terracotta-soft); color: var(--clay-terracotta);">✓</span>
+      <span id="mobileStickySelectLabel">เลือก</span>
+    </button>
+  </div>
+
   <!-- ==================== FLOATING MULTI-SELECT DOCK ==================== -->
   <div id="selectionDock" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 clay-card rounded-full px-4 sm:px-6 py-2.5 items-center gap-2.5 sm:gap-3 shadow-xl max-w-[94vw]">
-    <span id="selectedCountText" class="font-mono-tech text-xs font-semibold whitespace-nowrap">เลือกแล้ว 0 รูป</span>
-    <button type="button" id="selectAllInAlbumBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="selectAllBtn">ทั้งหมด</button>
-    <button type="button" id="copySelectedNamesBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="คัดลอกชื่อไฟล์ที่เลือกสำหรับ Lightroom"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>ชื่อไฟล์</span></button>
-    <button type="button" id="clearSelectionBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="clearSel">ล้างที่เลือก</button>
-    <button type="button" id="downloadSelectedBtn" class="clay-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap">บันทึกรูปที่เลือก</button>
+    <div class="dock-top-row">
+      <span id="selectedCountText" class="font-mono-tech text-xs font-semibold whitespace-nowrap">เลือกแล้ว 0 รูป</span>
+      <div class="flex items-center gap-1.5 sm:contents">
+        <button type="button" id="selectAllInAlbumBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="selectAllBtn">ทั้งหมด</button>
+        <button type="button" id="copySelectedNamesBtn" class="hidden md:inline-flex clay-pill px-3 py-1.5 rounded-full text-xs font-medium items-center gap-1.5 cursor-pointer whitespace-nowrap" title="คัดลอกชื่อไฟล์ที่เลือกสำหรับ Lightroom"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>ชื่อไฟล์</span></button>
+        <button type="button" id="clearSelectionBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="clearSel">ล้างที่เลือก</button>
+      </div>
+    </div>
+    <button type="button" id="downloadSelectedBtn" class="clay-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center cursor-pointer whitespace-nowrap">บันทึกรูปที่เลือก</button>
   </div>
 
   <!-- ==================== FLOATING BACK TO TOP ==================== -->
@@ -1112,9 +1189,10 @@
 
   <!-- ==================== ALBUM QR CODE MODAL ==================== -->
   <div id="qrAlbumModal" role="dialog" aria-modal="true" aria-hidden="true"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4">
+    class="mobile-bottom-sheet fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4">
     <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-modal="qrAlbumModal"></div>
-    <div class="modal-spring modal-scroll relative z-10 w-full max-w-md max-h-[92vh] clay-card rounded-[32px] p-5 sm:p-7 space-y-3.5 text-center">
+    <div class="mobile-sheet-panel modal-spring modal-scroll relative z-10 w-full max-w-md max-h-[92vh] clay-card rounded-[32px] p-5 sm:p-7 space-y-3.5 text-center">
+      <div class="mobile-sheet-handle md:hidden w-10 h-1 rounded-full mx-auto mb-1 opacity-25" style="background: var(--clay-text);"></div>
       <button type="button" data-close-modal="qrAlbumModal" aria-label="Close"
         class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
       <div class="space-y-1 pr-8 pl-8">
@@ -1282,9 +1360,10 @@
 
   <!-- ==================== BATCH MULTI-SAVE MODAL (MOBILE-FIRST) ==================== -->
   <div id="batchSaveModal" role="dialog" aria-modal="true" aria-hidden="true"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4">
+    class="mobile-bottom-sheet fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4">
     <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-modal="batchSaveModal"></div>
-    <div class="modal-spring modal-scroll relative z-10 w-full max-w-lg max-h-[90vh] clay-card rounded-[32px] p-5 sm:p-7 space-y-4">
+    <div class="mobile-sheet-panel modal-spring modal-scroll relative z-10 w-full max-w-lg max-h-[90vh] clay-card rounded-[32px] p-5 sm:p-7 space-y-4">
+      <div class="mobile-sheet-handle md:hidden w-10 h-1 rounded-full mx-auto mb-1 opacity-25" style="background: var(--clay-text);"></div>
       <button type="button" data-close-modal="batchSaveModal" aria-label="Close"
         class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
       <div class="pr-10 space-y-1">
@@ -3440,11 +3519,17 @@
         const favCount = favPhotos.length;
 
         if ($('detailAlbumTitle')) $('detailAlbumTitle').textContent = loc(alb.title);
+        if ($('mobileStickyTitle')) $('mobileStickyTitle').textContent = loc(alb.title);
         if ($('detailAlbumMeta')) {
           $('detailAlbumMeta').textContent = `${alb.code} · ${alb.date} · ${alb.photos.length} ${t('photosUnit')}${favCount > 0 ? ` · ♥ ${favCount}` : ''}`;
         }
         if ($('selectModeLabel')) {
           $('selectModeLabel').textContent = state.selectMode ? t('selectMultiActive') : t('selectMulti');
+        }
+        if ($('mobileStickySelectLabel') && $('mobileStickySelectBtn')) {
+          $('mobileStickySelectLabel').textContent = state.selectMode ? 'เสร็จสิ้น' : 'เลือก';
+          $('mobileStickySelectBtn').classList.toggle('clay-btn-primary', state.selectMode);
+          $('mobileStickySelectBtn').classList.toggle('clay-pill', !state.selectMode);
         }
         const videoCount = alb.photos.filter((p) => p.mediaType === 'video').length;
         if (videoCount === 0 && showVideosOnly) showVideosOnly = false;
@@ -5730,28 +5815,45 @@
           else if (lbOpen && e.key === '-') setLightboxZoom(state.lbZoom - 0.5);
           else if (lbOpen && e.key === '0') resetLightboxZoom();
           else if (e.key === 'Escape') {
-            ['exportConfigModal', 'ownerSettingsModal', 'bulkAddModal', 'photoEditorModal', 'albumEditorModal', 'ownerLoginModal', 'downloadModal', 'passcodeModal', 'qrAlbumModal', 'coverStudioModal', 'lightboxModal'].forEach(closeModal);
+            ['batchSaveModal', 'exportConfigModal', 'ownerSettingsModal', 'bulkAddModal', 'photoEditorModal', 'albumEditorModal', 'ownerLoginModal', 'downloadModal', 'passcodeModal', 'qrAlbumModal', 'coverStudioModal', 'lightboxModal'].forEach(closeModal);
           }
         });
 
-        // Floating Back to Top button
+        // Mobile Compact Sticky Album Bar
+        on('mobileStickyBackBtn', 'click', () => { if ($('backToAlbumsBtn')) $('backToAlbumsBtn').click(); });
+        on('mobileStickySelectBtn', 'click', () => { if ($('toggleSelectModeBtn')) $('toggleSelectModeBtn').click(); });
+
+        // Floating Back to Top button & Mobile Sticky Album Bar
         const backTopBtn = $('floatingBackTopBtn');
-        if (backTopBtn) {
-          const updateBackTop = () => {
+        const stickyBar = $('mobileStickyAlbumBar');
+        const updateScrollUI = () => {
+          const dockVisible = $('selectionDock') && !$('selectionDock').classList.contains('hidden');
+          const isMobileView = window.innerWidth < 768 || document.documentElement.classList.contains('force-mobile');
+          if (backTopBtn) {
             const show = window.scrollY > 420;
-            const dockVisible = $('selectionDock') && !$('selectionDock').classList.contains('hidden');
             backTopBtn.classList.toggle('opacity-0', !show);
             backTopBtn.classList.toggle('pointer-events-none', !show);
             backTopBtn.classList.toggle('translate-y-3', !show);
             backTopBtn.classList.toggle('opacity-100', show);
             backTopBtn.classList.toggle('pointer-events-auto', show);
             backTopBtn.classList.toggle('translate-y-0', show);
-            backTopBtn.style.bottom = dockVisible ? '5.25rem' : '1.25rem';
-          };
-          window.addEventListener('scroll', updateBackTop, { passive: true });
-          backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-          updateBackTop();
-        }
+            backTopBtn.style.bottom = dockVisible ? (isMobileView ? '7.75rem' : '5.25rem') : '1.25rem';
+          }
+          if (stickyBar) {
+            const inAlbum = $('albumDetailView') && !$('albumDetailView').classList.contains('hidden');
+            const showSticky = inAlbum && window.scrollY > 260;
+            stickyBar.classList.toggle('opacity-0', !showSticky);
+            stickyBar.classList.toggle('pointer-events-none', !showSticky);
+            stickyBar.classList.toggle('-translate-y-2', !showSticky);
+            stickyBar.classList.toggle('opacity-100', showSticky);
+            stickyBar.classList.toggle('pointer-events-auto', showSticky);
+            stickyBar.classList.toggle('translate-y-0', showSticky);
+          }
+        };
+        window.addEventListener('scroll', updateScrollUI, { passive: true });
+        window.addEventListener('resize', updateScrollUI, { passive: true });
+        if (backTopBtn) backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        updateScrollUI();
       }
 
       async function loadDriveAlbumPhotos(alb, forceRefresh = false) {
