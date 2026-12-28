@@ -875,12 +875,14 @@
               <div class="clay-recessed rounded-2xl p-1 inline-flex items-center gap-1">
                 <button type="button" id="filterAllPhotosBtn" class="clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">ทั้งหมด</button>
                 <button type="button" id="filterFavPhotosBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap">♥ รูปโปรด (0)</button>
+                <button type="button" id="filterVideoPhotosBtn" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap">🎬 วิดีโอ (0)</button>
               </div>
               <div class="clay-recessed rounded-2xl p-1 inline-flex items-center gap-1">
                 <button type="button" id="gridDensityCozyBtn" aria-label="Large grid" class="clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="gridCozy">ใหญ่</button>
                 <button type="button" id="gridDensityCompactBtn" aria-label="Compact grid" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap" data-i18n="gridCompact">กะทัดรัด</button>
               </div>
               <button type="button" id="photoSortBtn" class="clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap">↓ แรก→ท้าย</button>
+              <button type="button" id="detailSlideshowBtn" class="clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" title="ฉายสไลด์โชว์อัลบั้มนี้เต็มจอ">▶ สไลด์โชว์</button>
               <button type="button" id="toggleSelectModeBtn" class="clay-pill px-3 sm:px-4 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                 <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px]" style="background: var(--clay-terracotta-soft); color: var(--clay-terracotta);">✓</span>
                 <span id="selectModeLabel" data-i18n="selectMulti">เลือกหลายรูป</span>
@@ -963,6 +965,8 @@
             <span id="lightboxSlideshowIcon">▶</span>
             <span id="lightboxSlideshowLabel" class="hidden sm:inline">สไลด์โชว์</span>
           </button>
+          <button type="button" id="lightboxSlideshowSpeedBtn" aria-label="Slideshow speed" title="เปลี่ยนเวลาเปลี่ยนภาพ (3วิ / 4วิ / 6วิ / 8วิ)"
+            class="clay-pill px-2.5 h-9 rounded-2xl font-mono-tech text-[11px] font-semibold cursor-pointer">4วิ</button>
           <button type="button" id="lightboxFullscreenBtn" aria-label="Fullscreen" title="Fullscreen (F)"
             class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center cursor-pointer text-sm font-semibold">⛶</button>
           <div class="clay-recessed rounded-2xl p-1 hidden sm:flex items-center gap-1">
@@ -983,6 +987,7 @@
           <div id="lightboxSlideshowBar" class="h-full w-0 rounded-full" style="background: var(--clay-terracotta);"></div>
         </div>
         <img id="lightboxImg" src="" alt="" draggable="false" class="max-h-[58vh] w-auto object-contain select-none" />
+        <iframe id="lightboxVideoFrame" title="Video preview" allow="autoplay; fullscreen" allowfullscreen class="hidden w-full h-[54vh] min-h-[260px] border-0 rounded-[18px] bg-black"></iframe>
         <div id="lightboxWatermarkOverlay" class="hidden absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-10 pointer-events-none select-none px-2.5 py-1.5 rounded-2xl bg-[#faf7f2]/80 backdrop-blur-sm shadow-sm">
           <img src="assets/my-photo-fam-logo-transparent.png" alt="my photo fam" class="h-8 sm:h-11 w-auto object-contain" />
         </div>
@@ -2083,6 +2088,10 @@
         if (id === 'lightboxModal') {
           stopLightboxSlideshow();
           exitLightboxFullscreen();
+          if ($('lightboxVideoFrame')) {
+            $('lightboxVideoFrame').src = '';
+            $('lightboxVideoFrame').classList.add('hidden');
+          }
           state.lightboxIndex = -1;
           resetLightboxZoom();
         }
@@ -3198,12 +3207,14 @@
       }
 
       let activeSubFolder = 'all';
+      let showVideosOnly = false;
 
       function openAlbum(albumId, opts = {}) {
         const alb = albums.find((a) => a.id === albumId);
         if (!alb) return;
         state.activeAlbumId = albumId;
         state.showFavoritesOnly = false;
+        showVideosOnly = false;
         activeSubFolder = 'all';
         state.selectedIds.clear();
         state.selectMode = false;
@@ -3274,15 +3285,23 @@
         if ($('selectModeLabel')) {
           $('selectModeLabel').textContent = state.selectMode ? t('selectMultiActive') : t('selectMulti');
         }
+        const videoCount = alb.photos.filter((p) => p.mediaType === 'video').length;
+        if (videoCount === 0 && showVideosOnly) showVideosOnly = false;
         if ($('filterAllPhotosBtn') && $('filterFavPhotosBtn')) {
           $('filterAllPhotosBtn').textContent = `${t('filterAllPhotos')} (${alb.photos.length})`;
           $('filterFavPhotosBtn').textContent = `♥ ${t('filterFavPhotos')} (${favCount})`;
-          $('filterAllPhotosBtn').className = !state.showFavoritesOnly
+          $('filterAllPhotosBtn').className = (!state.showFavoritesOnly && !showVideosOnly)
             ? 'clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
             : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap';
           $('filterFavPhotosBtn').className = state.showFavoritesOnly
             ? 'clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
             : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap';
+          if ($('filterVideoPhotosBtn')) {
+            $('filterVideoPhotosBtn').textContent = `🎬 วิดีโอ (${videoCount})`;
+            $('filterVideoPhotosBtn').className = (videoCount === 0 ? 'hidden ' : '') + (showVideosOnly
+              ? 'clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
+              : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap');
+          }
         }
         const isCompact = state.gridDensity === 'compact';
         if ($('gridDensityCozyBtn') && $('gridDensityCompactBtn')) {
@@ -3362,6 +3381,7 @@
           .map((photo, idx) => ({ photo, idx }))
           .filter(({ photo }) => {
             if (state.showFavoritesOnly && !isPhotoFavorited(alb.id, photo.id)) return false;
+            if (showVideosOnly && photo.mediaType !== 'video') return false;
             if (activeSubFolder === 'all') return true;
             const sf = (photo.subFolder || '').trim();
             if (activeSubFolder === '__root__') return !sf;
@@ -3371,7 +3391,7 @@
 
         if (!displayEntries.length) {
           grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center space-y-3"><p class="text-sm text-sub">${escapeHtml(t('emptyFavorites'))}</p><button type="button" id="emptyShowAllBtn" class="clay-pill px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${escapeHtml(t('showAllPhotosBtn'))}</button></div>`;
-          on('emptyShowAllBtn', 'click', () => { state.showFavoritesOnly = false; activeSubFolder = 'all'; renderAlbumDetail(); });
+          on('emptyShowAllBtn', 'click', () => { state.showFavoritesOnly = false; showVideosOnly = false; activeSubFolder = 'all'; renderAlbumDetail(); });
           return;
         }
 
@@ -3379,7 +3399,8 @@
         grid.innerHTML = displayEntries.map(({ photo, idx }) => {
           const isSelected = state.selectedIds.has(photo.id);
           const isFav = isPhotoFavorited(alb.id, photo.id);
-          const isCover = alb.cover === photo.url || (photo.thumb && alb.cover === photo.thumb);
+          const isVideo = photo.mediaType === 'video';
+          const isCover = !isVideo && (alb.cover === photo.url || (photo.thumb && alb.cover === photo.thumb));
           const driveThumb = photo.downloadUrl ? photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w720&id=') : '';
           const primarySrc = isDriveAlbum && driveThumb ? driveThumb : (photo.thumb || photo.url);
           const fallbackSrc = isDriveAlbum ? (photo.thumb || photo.url) : '';
@@ -3389,6 +3410,7 @@
                 ${isDriveAlbum
                   ? `<img data-drive-src="${escapeHtml(primarySrc)}" data-drive-fallback="${escapeHtml(fallbackSrc)}" alt="${escapeHtml(loc(photo.title))}" decoding="async" referrerpolicy="no-referrer" class="photo-fade w-full h-full object-cover group-hover:scale-105" />`
                   : `<img src="${escapeHtml(primarySrc)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" onerror="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" class="photo-fade w-full h-full object-cover group-hover:scale-105" />`}
+                ${isVideo ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/55 text-white flex items-center justify-center text-sm sm:text-base shadow-lg backdrop-blur-sm">▶</span></div><span class="px-2 py-0.5 rounded-lg font-mono-tech text-[9px] sm:text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 pointer-events-none">🎬 วิดีโอ</span>` : ''}
                 <button type="button" data-select-photo="${escapeHtml(photo.id)}" aria-label="Select photo"
                   class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity ${isCompact ? 'w-6 h-6 sm:w-7 sm:h-7 top-1.5 right-1.5 sm:top-2 sm:right-2 text-[10px] sm:text-xs' : 'w-7 h-7 sm:w-8 sm:h-8 top-2 right-2 sm:top-3 sm:right-3 text-xs'} rounded-full absolute flex items-center justify-center font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
                   ✓
@@ -3726,11 +3748,32 @@
           : 'clay-pill px-3 h-9 rounded-2xl inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold';
       }
 
+      let lbSlideshowMs = 4000;
+      const SLIDESHOW_SPEEDS = [3000, 4000, 6000, 8000];
+
+      function updateSlideshowSpeedBtn() {
+        const btn = $('lightboxSlideshowSpeedBtn');
+        if (btn) btn.textContent = `${Math.round(lbSlideshowMs / 1000)}วิ`;
+      }
+
+      function cycleSlideshowSpeed() {
+        const idx = SLIDESHOW_SPEEDS.indexOf(lbSlideshowMs);
+        lbSlideshowMs = SLIDESHOW_SPEEDS[(idx + 1) % SLIDESHOW_SPEEDS.length];
+        updateSlideshowSpeedBtn();
+        if (state.lbSlideshowActive) {
+          clearInterval(state.lbSlideshowTimer);
+          state.lbSlideshowTimer = setInterval(() => stepLightbox(1, true), lbSlideshowMs);
+          restartSlideshowBar();
+        }
+        showToast(`ตั้งเวลาสไลด์โชว์ทุก ${Math.round(lbSlideshowMs / 1000)} วินาที`);
+      }
+
       function restartSlideshowBar() {
         const bar = $('lightboxSlideshowBar');
         if (!bar) return;
         bar.classList.remove('is-running');
         bar.style.width = '0%';
+        bar.style.animationDuration = `${lbSlideshowMs}ms`;
         if (!state.lbSlideshowActive) return;
         void bar.offsetWidth;
         bar.classList.add('is-running');
@@ -3742,10 +3785,11 @@
         stopLightboxSlideshow();
         state.lbSlideshowActive = true;
         updateLightboxSlideshowBtn();
+        updateSlideshowSpeedBtn();
         restartSlideshowBar();
         state.lbSlideshowTimer = setInterval(() => {
           stepLightbox(1, true);
-        }, 4000);
+        }, lbSlideshowMs);
       }
 
       function stopLightboxSlideshow() {
@@ -3861,51 +3905,69 @@
         const alb = getActiveAlbum();
         if (!alb || !alb.photos[state.lightboxIndex]) return;
         const photo = alb.photos[state.lightboxIndex];
+        const isVideo = photo.mediaType === 'video';
         resetLightboxZoom();
         const lbImg = $('lightboxImg');
+        const lbVideo = $('lightboxVideoFrame');
         const lbBadge = $('lightboxLoadingBadge');
+        const lbWatermark = $('lightboxWatermarkOverlay');
         const loadToken = (state.lbLoadToken = (state.lbLoadToken || 0) + 1);
-        if (lbImg) {
-          lbImg.alt = loc(photo.title);
-          lbImg.referrerPolicy = 'no-referrer';
-          const driveThumb = photo.downloadUrl ? photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w800&id=') : '';
-          const driveHd = photo.downloadUrl ? photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w2048&id=') : '';
-          const thumbSrc = driveThumb || photo.thumb;
-          const hdSrc = driveHd || photo.url;
-          if (thumbSrc && thumbSrc !== hdSrc) {
-            lbImg.src = thumbSrc;
-            lbImg.classList.add('is-loading-hd');
-            if (lbBadge) lbBadge.classList.remove('hidden');
-            const hd = new Image();
-            hd.decoding = 'async';
-            hd.referrerPolicy = 'no-referrer';
-            hd.onload = () => {
-              if (state.lbLoadToken !== loadToken) return;
-              lbImg.src = hdSrc;
-              lbImg.classList.remove('is-loading-hd');
-              if (lbBadge) lbBadge.classList.add('hidden');
-            };
-            hd.onerror = () => {
-              if (state.lbLoadToken !== loadToken) return;
-              lbImg.classList.remove('is-loading-hd');
-              if (lbBadge) lbBadge.classList.add('hidden');
-            };
-            hd.src = hdSrc;
-          } else {
-            lbImg.classList.remove('is-loading-hd');
-            if (lbBadge) lbBadge.classList.add('hidden');
-            lbImg.src = hdSrc;
+        if (isVideo) {
+          if (state.lbSlideshowActive) stopLightboxSlideshow();
+          if (lbImg) { lbImg.classList.add('hidden'); lbImg.src = ''; }
+          if (lbBadge) lbBadge.classList.add('hidden');
+          if (lbWatermark) lbWatermark.classList.add('hidden');
+          if (lbVideo) {
+            lbVideo.classList.remove('hidden');
+            lbVideo.src = photo.previewUrl || photo.url || '';
           }
+        } else {
+          if (lbVideo) { lbVideo.src = ''; lbVideo.classList.add('hidden'); }
+          if (lbImg) {
+            lbImg.classList.remove('hidden');
+            lbImg.alt = loc(photo.title);
+            lbImg.referrerPolicy = 'no-referrer';
+            const driveThumb = photo.downloadUrl ? photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w800&id=') : '';
+            const driveHd = photo.downloadUrl ? photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w2048&id=') : '';
+            const thumbSrc = driveThumb || photo.thumb;
+            const hdSrc = driveHd || photo.url;
+            if (thumbSrc && thumbSrc !== hdSrc) {
+              lbImg.src = thumbSrc;
+              lbImg.classList.add('is-loading-hd');
+              if (lbBadge) lbBadge.classList.remove('hidden');
+              const hd = new Image();
+              hd.decoding = 'async';
+              hd.referrerPolicy = 'no-referrer';
+              hd.onload = () => {
+                if (state.lbLoadToken !== loadToken) return;
+                lbImg.src = hdSrc;
+                lbImg.classList.remove('is-loading-hd');
+                if (lbBadge) lbBadge.classList.add('hidden');
+              };
+              hd.onerror = () => {
+                if (state.lbLoadToken !== loadToken) return;
+                lbImg.classList.remove('is-loading-hd');
+                if (lbBadge) lbBadge.classList.add('hidden');
+              };
+              hd.src = hdSrc;
+            } else {
+              lbImg.classList.remove('is-loading-hd');
+              if (lbBadge) lbBadge.classList.add('hidden');
+              lbImg.src = hdSrc;
+            }
+          }
+          if (typeof applyLightboxWatermark === 'function') applyLightboxWatermark();
         }
-        if ($('lightboxTitle')) $('lightboxTitle').textContent = loc(photo.title);
+        if ($('lightboxTitle')) $('lightboxTitle').textContent = (isVideo ? '🎬 ' : '') + loc(photo.title);
         if ($('lightboxCamera')) $('lightboxCamera').textContent = photo.camera || '';
         if ($('lightboxCounter')) $('lightboxCounter').textContent = `${alb.code} · ${state.lightboxIndex + 1} / ${alb.photos.length}`;
         updateLightboxFavBtn();
         updateLightboxSelectBtn();
         updateLightboxSlideshowBtn();
+        updateSlideshowSpeedBtn();
         updateLightboxFullscreenBtn();
         syncLightboxFilmstrip();
-        preloadAdjacentPhotos(alb, state.lightboxIndex);
+        if (!isVideo) preloadAdjacentPhotos(alb, state.lightboxIndex);
       }
 
       function openLightbox(index) {
@@ -3919,12 +3981,19 @@
       function stepLightbox(dir, fromAuto = false) {
         const alb = getActiveAlbum();
         if (!alb || state.lightboxIndex < 0) return;
-        state.lightboxIndex = (state.lightboxIndex + dir + alb.photos.length) % alb.photos.length;
+        let nextIdx = (state.lightboxIndex + dir + alb.photos.length) % alb.photos.length;
+        if (fromAuto) {
+          for (let tries = 0; tries < alb.photos.length; tries++) {
+            if (alb.photos[nextIdx] && alb.photos[nextIdx].mediaType !== 'video') break;
+            nextIdx = (nextIdx + dir + alb.photos.length) % alb.photos.length;
+          }
+        }
+        state.lightboxIndex = nextIdx;
         renderLightbox();
         if (state.lbSlideshowActive) {
           if (!fromAuto) {
             clearInterval(state.lbSlideshowTimer);
-            state.lbSlideshowTimer = setInterval(() => stepLightbox(1, true), 4000);
+            state.lbSlideshowTimer = setInterval(() => stepLightbox(1, true), lbSlideshowMs);
           }
           restartSlideshowBar();
         }
@@ -4883,11 +4952,27 @@
         });
         on('filterAllPhotosBtn', 'click', () => {
           state.showFavoritesOnly = false;
+          showVideosOnly = false;
           renderAlbumDetail();
         });
         on('filterFavPhotosBtn', 'click', () => {
           state.showFavoritesOnly = true;
+          showVideosOnly = false;
           renderAlbumDetail();
+        });
+        on('filterVideoPhotosBtn', 'click', () => {
+          state.showFavoritesOnly = false;
+          showVideosOnly = true;
+          renderAlbumDetail();
+        });
+        on('detailSlideshowBtn', 'click', () => {
+          const alb = getActiveAlbum();
+          if (!alb || !alb.photos.length) return;
+          const firstImgIdx = alb.photos.findIndex((p) => p.mediaType !== 'video');
+          if (firstImgIdx < 0) { showToast('อัลบั้มนี้มีเฉพาะไฟล์วิดีโอครับ'); return; }
+          openLightbox(firstImgIdx);
+          startLightboxSlideshow();
+          if (typeof enterLightboxFullscreen === 'function') enterLightboxFullscreen();
         });
         on('gridDensityCozyBtn', 'click', () => {
           state.gridDensity = 'cozy';
@@ -4984,6 +5069,7 @@
         on('lightboxPrevBtn', 'click', () => stepLightbox(-1));
         on('lightboxNextBtn', 'click', () => stepLightbox(1));
         on('lightboxSlideshowBtn', 'click', toggleLightboxSlideshow);
+        on('lightboxSlideshowSpeedBtn', 'click', cycleSlideshowSpeed);
         on('lightboxFullscreenBtn', 'click', toggleLightboxFullscreen);
         document.addEventListener('fullscreenchange', updateLightboxFullscreenBtn);
         on('lightboxZoomInBtn', 'click', () => setLightboxZoom(state.lbZoom + 0.5));
