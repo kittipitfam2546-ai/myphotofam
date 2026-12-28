@@ -659,17 +659,58 @@
       transform: translateX(-100%);
       animation: bootShine 1.15s ease-in-out 0.42s forwards;
     }
+    .boot-stage-wordmark {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0;
+      animation: bootWordmarkReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.64s both;
+    }
+    .boot-stage-wordmark::after {
+      content: '';
+      position: absolute;
+      inset: -30% -60%;
+      background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.52) 50%, transparent 62%);
+      transform: translateX(-115%);
+      pointer-events: none;
+      animation: bootShine 1.05s ease-in-out 1.08s forwards;
+    }
+    .boot-wordmark-img {
+      height: 54px;
+      width: auto;
+      max-width: 248px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(122, 74, 54, 0.14));
+    }
+    @media (min-width: 640px) {
+      .boot-wordmark-img {
+        height: 64px;
+        max-width: 290px;
+      }
+    }
+    .boot-wordmark-fallback {
+      display: none;
+    }
+    .boot-stage-wordmark.is-fallback .boot-wordmark-img {
+      display: none;
+    }
+    .boot-stage-wordmark.is-fallback .boot-wordmark-fallback {
+      display: block;
+    }
     .boot-title {
       opacity: 0;
-      animation: bootTitleReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+      animation: bootTitleReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards;
     }
     .boot-sub {
       opacity: 0;
-      animation: bootFadeIn 0.5s ease-out 0.48s forwards;
+      animation: bootFadeIn 0.5s ease-out 1.08s forwards;
     }
     .boot-bar-wrap {
       opacity: 0;
-      animation: bootFadeIn 0.45s ease-out 0.42s forwards;
+      animation: bootFadeIn 0.48s ease-out 0.98s forwards;
     }
     .boot-progress-fill {
       position: relative;
@@ -696,6 +737,11 @@
     @keyframes bootShine {
       0% { transform: translateX(-110%); }
       100% { transform: translateX(130%); }
+    }
+    @keyframes bootWordmarkReveal {
+      0% { opacity: 0; transform: translateY(18px) scale(0.9); clip-path: inset(0 100% 0 0 round 16px); }
+      55% { opacity: 1; transform: translateY(-2px) scale(1.03); clip-path: inset(0 0 0 0 round 16px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 0 0 0 round 16px); }
     }
     @keyframes bootTitleReveal {
       0% { opacity: 0; transform: translateY(14px); letter-spacing: 0.22em; }
@@ -737,8 +783,11 @@
         </div>
       </div>
 
-      <div class="space-y-1.5">
-        <h1 class="boot-title font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-wide">my photo fam</h1>
+      <div class="space-y-2 flex flex-col items-center">
+        <div class="boot-stage-wordmark px-4 py-2 rounded-2xl bg-[#faf7f2]/85 backdrop-blur-sm border border-[#e6d8ca]/70 shadow-sm">
+          <img src="assets/my-photo-fam-logo-transparent.png" alt="my photo fam" class="boot-wordmark-img" onerror="this.parentElement.classList.add('is-fallback');" />
+          <span class="boot-wordmark-fallback boot-title font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-wide text-[#3b2820]">my photo fam</span>
+        </div>
         <p class="boot-sub font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-muted">PHOTO ARCHIVE · PRESS START</p>
       </div>
 
@@ -6139,28 +6188,29 @@
         splash.addEventListener('click', finishSplash);
         window.addEventListener('keydown', onBootKey);
 
-        const duration = 1450;
+        const duration = 2200;
         const start = performance.now();
         const step = (now) => {
           if (dismissed) return;
           const raw = Math.min(1, (now - start) / duration);
-          // Ease-out game-style curve with snappy finish
-          const eased = raw < 0.7
-            ? (raw / 0.7) * 0.82
-            : 0.82 + ((raw - 0.7) / 0.3) * 0.18;
+          // Ease-out game-style curve synced with Icon -> Wordmark -> Ready sequence
+          const eased = raw < 0.72
+            ? (raw / 0.72) * 0.84
+            : 0.84 + ((raw - 0.72) / 0.28) * 0.16;
           const pct = Math.min(100, Math.round(eased * 100));
           if (fill) fill.style.width = `${pct}%`;
           if (pctEl) pctEl.textContent = `${pct}%`;
           if (statusEl) {
-            if (pct < 35) statusEl.textContent = 'กำลังเปิดเลนส์กล้อง…';
-            else if (pct < 75) statusEl.textContent = 'โหลดอัลบั้มความทรงจำ…';
+            if (pct < 28) statusEl.textContent = 'กำลังเปิดเลนส์กล้อง…';
+            else if (pct < 62) statusEl.textContent = 'กำลังเผยโฉม my photo fam…';
+            else if (pct < 92) statusEl.textContent = 'โหลดอัลบั้มความทรงจำ…';
             else if (pct < 100) statusEl.textContent = 'จัดแสงและโทนสี…';
             else statusEl.textContent = 'READY · เข้าสู่คลังภาพ!';
           }
           if (raw < 1) {
             rafId = requestAnimationFrame(step);
           } else {
-            setTimeout(finishSplash, 220);
+            setTimeout(finishSplash, 280);
           }
         };
         rafId = requestAnimationFrame(step);
