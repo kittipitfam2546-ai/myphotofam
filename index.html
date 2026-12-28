@@ -867,8 +867,9 @@
                 </svg>
                 <span class="mobile-hide-label hidden sm:inline" data-i18n="qrAlbumBtn">QR Code</span>
               </button>
-              <button type="button" id="detailDesignCoverBtn" class="owner-only clay-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap" title="แต่งหน้าปกกราฟิก">
-                🎨 แต่งปก
+              <button type="button" id="detailDesignCoverBtn" class="owner-only clay-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="แต่งหน้าปกกราฟิก">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>
+                <span>แต่งปก</span>
               </button>
               <button type="button" id="detailEditAlbumBtn" class="owner-only clay-pill px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="editAlbumBtn">
                 ✎ แก้ไขอัลบั้ม
@@ -886,7 +887,7 @@
               <div class="clay-recessed rounded-2xl p-1 inline-flex items-center gap-1">
                 <button type="button" id="filterAllPhotosBtn" class="clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">ทั้งหมด</button>
                 <button type="button" id="filterFavPhotosBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap">♥ รูปโปรด (0)</button>
-                <button type="button" id="filterVideoPhotosBtn" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap">🎬 วิดีโอ (0)</button>
+                <button type="button" id="filterVideoPhotosBtn" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3V9z" fill="currentColor"/></svg><span>วิดีโอ (0)</span></button>
               </div>
               <div class="clay-recessed rounded-2xl p-1 inline-flex items-center gap-1">
                 <button type="button" id="gridDensityCozyBtn" aria-label="Large grid" class="clay-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="gridCozy">ใหญ่</button>
@@ -899,8 +900,9 @@
                 <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px]" style="background: var(--clay-terracotta-soft); color: var(--clay-terracotta);">✓</span>
                 <span id="selectModeLabel" data-i18n="selectMulti">เลือกหลายรูป</span>
               </button>
-              <button type="button" id="copyFavNamesBtn" class="hidden clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" title="คัดลอกชื่อไฟล์รูปโปรดสำหรับค้นหาใน Lightroom">
-                📋 คัดลอกชื่อไฟล์โปรด
+              <button type="button" id="copyFavNamesBtn" class="hidden clay-pill px-3 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="คัดลอกชื่อไฟล์รูปโปรดสำหรับค้นหาใน Lightroom">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>คัดลอกชื่อไฟล์โปรด</span>
               </button>
               <button type="button" id="downloadFavoritesBtn" class="hidden clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" style="color: var(--clay-danger);" data-i18n="downloadFavoritesBtn">
                 ♥ ดาวน์โหลดรูปโปรด (.ZIP)
@@ -918,7 +920,7 @@
           <div class="relative w-full sm:max-w-xs shrink-0">
             <input type="search" id="albumPhotoSearchInput" placeholder="ค้นหาชื่อไฟล์รูป เช่น IMG_8126…" aria-label="Search photos in album"
               class="clay-input w-full rounded-2xl pl-9 pr-8 py-2 text-xs font-medium" />
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted pointer-events-none">🔍</span>
+            <svg class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <button type="button" id="albumPhotoSearchClearBtn" aria-label="Clear photo search"
               class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full clay-pill text-[10px] flex items-center justify-center cursor-pointer">✕</button>
           </div>
@@ -942,7 +944,7 @@
   <div id="selectionDock" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 clay-card rounded-full px-4 sm:px-6 py-2.5 items-center gap-2.5 sm:gap-3 shadow-xl max-w-[94vw]">
     <span id="selectedCountText" class="font-mono-tech text-xs font-semibold whitespace-nowrap">เลือกแล้ว 0 รูป</span>
     <button type="button" id="selectAllInAlbumBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="selectAllBtn">ทั้งหมด</button>
-    <button type="button" id="copySelectedNamesBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" title="คัดลอกชื่อไฟล์ที่เลือกสำหรับ Lightroom">📋 ชื่อไฟล์</button>
+    <button type="button" id="copySelectedNamesBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="คัดลอกชื่อไฟล์ที่เลือกสำหรับ Lightroom"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>ชื่อไฟล์</span></button>
     <button type="button" id="clearSelectionBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="clearSel">ล้างที่เลือก</button>
     <button type="button" id="downloadSelectedBtn" class="clay-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadZipBtn">ดาวน์โหลด .ZIP</button>
   </div>
@@ -1044,8 +1046,9 @@
             <span data-i18n="sharePhotoBtn">แชร์รูปนี้</span>
           </button>
           <button type="button" id="lightboxSelectBtn" class="clay-pill px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap"></button>
-          <button type="button" id="lightboxDownloadWebBtn" class="clay-pill px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" title="ขนาด 2048px ไฟล์เบา พร้อมโพสต์โซเชียล">
-            📱 โซเชียล (2048px)
+          <button type="button" id="lightboxDownloadWebBtn" class="clay-pill px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="ขนาด 2048px ไฟล์เบา พร้อมโพสต์โซเชียล">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+            <span>โซเชียล (2048px)</span>
           </button>
           <button type="button" id="lightboxDownloadBtn" class="clay-btn-primary px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadSingle">
             ดาวน์โหลดภาพนี้ (Full-Res)
@@ -1078,7 +1081,7 @@
       <p id="qrAlbumUrl" class="clay-recessed px-3.5 py-2 rounded-xl font-mono-tech text-[11px] text-sub truncate select-all"></p>
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" id="qrCopyUrlBtn" class="clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrCopyLinkBtn">คัดลอกลิงก์</button>
-        <button type="button" id="qrNativeShareBtn" class="clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">📤 แชร์ทันที</button>
+        <button type="button" id="qrNativeShareBtn" class="clay-pill px-3.5 py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>แชร์ทันที</span></button>
         <button type="button" id="qrDownloadBtn" class="clay-btn-primary px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer" data-i18n="qrDownloadBtn">ดาวน์โหลดการ์ด QR (.PNG)</button>
       </div>
     </div>
@@ -2344,6 +2347,16 @@
         updateSelectionDock();
       }
 
+      // ==================== THEME-ADAPTIVE MONOCHROME SVG ICONS ====================
+      const THEME_ICONS = {
+        pin: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
+        spark: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.28 1.28L3 12l5.8 1.9a2 2 0 0 1 1.28 1.28L12 21l1.9-5.8a2 2 0 0 1 1.28-1.28L21 12l-5.8-1.9a2 2 0 0 1-1.28-1.28Z"/></svg>',
+        share: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+        palette: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>',
+        video: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3V9z" fill="currentColor"/></svg>',
+        folder: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>'
+      };
+
       // ==================== LEVEL 1: PINNED FEATURED & FILTERS ====================
       let pinnedAlbumId = (function loadPinnedAlbumId() {
         try {
@@ -2519,7 +2532,7 @@
                     : `<img src="${escapeHtml(media.primary)}" alt="${escapeHtml(titleText)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover ${posClass} transition-transform duration-700 group-hover:scale-105" />`)
                   : ''}
                 <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none"></div>
-                <span class="absolute top-3 left-3 px-3 py-1 rounded-full font-mono-tech text-[10px] font-semibold tracking-wider text-white bg-black/50 backdrop-blur-md border border-white/20">${isManualPin ? '📌 ปักหมุดแนะนำ · FEATURED' : '✨ อัลบั้มล่าสุด · LATEST'}</span>
+                <span class="absolute top-3 left-3 px-3 py-1 rounded-full font-mono-tech text-[10px] font-semibold tracking-wider text-white bg-black/50 backdrop-blur-md border border-white/20 inline-flex items-center gap-1.5">${isManualPin ? `${THEME_ICONS.pin}<span>ปักหมุดแนะนำ · FEATURED</span>` : `${THEME_ICONS.spark}<span>อัลบั้มล่าสุด · LATEST</span>`}</span>
               </div>
               <div class="px-2 pb-2 md:py-3 md:pr-4 space-y-2.5 sm:space-y-3.5">
                 <div class="flex flex-wrap items-center gap-2">
@@ -2531,9 +2544,9 @@
                 <p class="text-xs sm:text-sm text-sub line-clamp-2">${escapeHtml(loc(featured.subtitle))}</p>
                 <div class="flex flex-wrap items-center gap-2 pt-1">
                   <span class="clay-btn-primary px-4 sm:px-5 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5">เปิดดูอัลบั้ม <span>→</span></span>
-                  <button type="button" data-share-qr="${escapeHtml(featured.id)}" class="clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">📤 แชร์ / QR</button>
-                  <button type="button" data-design-cover="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">🎨 แต่งปก</button>
-                  <button type="button" data-pin-album="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${isManualPin ? '📌 เลิกปักหมุด' : '📌 ปักหมุดอัลบั้มนี้'}</button>
+                  <button type="button" data-share-qr="${escapeHtml(featured.id)}" class="clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">${THEME_ICONS.share}<span>แชร์ / QR</span></button>
+                  <button type="button" data-design-cover="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">${THEME_ICONS.palette}<span>แต่งปก</span></button>
+                  <button type="button" data-pin-album="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">${THEME_ICONS.pin}<span>${isManualPin ? 'เลิกปักหมุด' : 'ปักหมุดอัลบั้มนี้'}</span></button>
                 </div>
               </div>
             </div>
@@ -2750,10 +2763,10 @@
         const isPinned = pinnedAlbumId === alb.id;
         const ownerControls = interactive ? `
           <div class="flex items-center gap-1">
-            <button type="button" data-share-qr="${escapeHtml(alb.id)}" title="แชร์อัลบั้ม / การ์ด QR Code" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-[11px] hover:scale-105 cursor-pointer">📤</button>
+            <button type="button" data-share-qr="${escapeHtml(alb.id)}" title="แชร์อัลบั้ม / การ์ด QR Code" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center hover:scale-105 cursor-pointer">${THEME_ICONS.share}</button>
             <div class="owner-only flex items-center gap-1">
-              <button type="button" data-pin-album="${escapeHtml(alb.id)}" title="${isPinned ? 'ยกเลิกปักหมุด' : 'ปักหมุดอัลบั้มเด่น'}" class="${isPinned ? 'clay-btn-primary' : 'clay-card'} w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">📌</button>
-              <button type="button" data-design-cover="${escapeHtml(alb.id)}" title="แต่งหน้าปกกราฟิก" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">🎨</button>
+              <button type="button" data-pin-album="${escapeHtml(alb.id)}" title="${isPinned ? 'ยกเลิกปักหมุด' : 'ปักหมุดอัลบั้มเด่น'}" class="${isPinned ? 'clay-btn-primary' : 'clay-card'} w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center hover:scale-105 cursor-pointer">${THEME_ICONS.pin}</button>
+              <button type="button" data-design-cover="${escapeHtml(alb.id)}" title="แต่งหน้าปกกราฟิก" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center hover:scale-105 cursor-pointer">${THEME_ICONS.palette}</button>
               <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
               <button type="button" data-delete-album="${escapeHtml(alb.id)}" title="Delete album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs text-[var(--clay-danger)] hover:scale-105 cursor-pointer">✕</button>
             </div>
@@ -3341,10 +3354,10 @@
             ? 'clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
             : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap';
           if ($('filterVideoPhotosBtn')) {
-            $('filterVideoPhotosBtn').textContent = `🎬 วิดีโอ (${videoCount})`;
+            $('filterVideoPhotosBtn').innerHTML = `${THEME_ICONS.video}<span>วิดีโอ (${videoCount})</span>`;
             $('filterVideoPhotosBtn').className = (videoCount === 0 ? 'hidden ' : '') + (showVideosOnly
-              ? 'clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap'
-              : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub cursor-pointer whitespace-nowrap');
+              ? 'clay-btn-primary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap'
+              : 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-sub inline-flex items-center gap-1 cursor-pointer whitespace-nowrap');
           }
         }
         const isCompact = state.gridDensity === 'compact';
@@ -3408,15 +3421,15 @@
         if (subBar) {
           if (subList.length > 0) {
             const pills = [
-              { key: 'all', label: `ทั้งหมด (${alb.photos.length})` },
-              ...(rootCount > 0 ? [{ key: '__root__', label: `📁 หน้าหลัก (${rootCount})` }] : []),
-              ...subList.map((sf) => ({ key: sf, label: `📁 ${sf} (${subCounts.get(sf)})` }))
+              { key: 'all', label: `ทั้งหมด (${alb.photos.length})`, icon: '' },
+              ...(rootCount > 0 ? [{ key: '__root__', label: `หน้าหลัก (${rootCount})`, icon: THEME_ICONS.folder }] : []),
+              ...subList.map((sf) => ({ key: sf, label: `${sf} (${subCounts.get(sf)})`, icon: THEME_ICONS.folder }))
             ];
             subBar.classList.remove('hidden');
             subBar.innerHTML = pills.map((item) => `
               <button type="button" data-subfolder-filter="${escapeHtml(item.key)}"
-                class="${activeSubFolder === item.key ? 'clay-btn-primary' : 'clay-pill'} px-3 py-1.5 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0">
-                ${escapeHtml(item.label)}
+                class="${activeSubFolder === item.key ? 'clay-btn-primary' : 'clay-pill'} px-3 py-1.5 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                ${item.icon}<span>${escapeHtml(item.label)}</span>
               </button>`).join('');
             subBar.querySelectorAll('[data-subfolder-filter]').forEach((btn) => {
               btn.addEventListener('click', () => {
@@ -3498,7 +3511,7 @@
                 ${isDriveAlbum
                   ? `<img data-drive-src="${escapeHtml(primarySrc)}" data-drive-fallback="${escapeHtml(fallbackSrc)}" alt="${escapeHtml(loc(photo.title))}" decoding="async" referrerpolicy="no-referrer" class="${imgFit}" />`
                   : `<img src="${escapeHtml(primarySrc)}" alt="${escapeHtml(loc(photo.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" onerror="this.classList.add('is-loaded');this.parentElement.classList.remove('photo-skeleton')" class="${imgFit}" />`}
-                ${isVideo ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/55 text-white flex items-center justify-center text-sm sm:text-base shadow-lg backdrop-blur-sm">▶</span></div><span class="px-2 py-0.5 rounded-lg font-mono-tech text-[9px] sm:text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 pointer-events-none">🎬 วิดีโอ</span>` : ''}
+                ${isVideo ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/55 text-white flex items-center justify-center text-sm sm:text-base shadow-lg backdrop-blur-sm">▶</span></div><span class="px-2 py-0.5 rounded-lg font-mono-tech text-[9px] sm:text-[10px] font-semibold bg-black/65 text-white backdrop-blur-sm absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 pointer-events-none inline-flex items-center gap-1">${THEME_ICONS.video}<span>วิดีโอ</span></span>` : ''}
                 <button type="button" data-select-photo="${escapeHtml(photo.id)}" aria-label="Select photo"
                   class="${state.selectMode || isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity ${isCompact ? 'w-6 h-6 sm:w-7 sm:h-7 top-1.5 right-1.5 sm:top-2 sm:right-2 text-[10px] sm:text-xs' : 'w-7 h-7 sm:w-8 sm:h-8 top-2 right-2 sm:top-3 sm:right-3 text-xs'} rounded-full absolute flex items-center justify-center font-bold shadow cursor-pointer ${isSelected ? 'clay-btn-primary' : 'clay-card'}">
                   ✓
@@ -4046,7 +4059,7 @@
           }
           if (typeof applyLightboxWatermark === 'function') applyLightboxWatermark();
         }
-        if ($('lightboxTitle')) $('lightboxTitle').textContent = (isVideo ? '🎬 ' : '') + loc(photo.title);
+        if ($('lightboxTitle')) $('lightboxTitle').innerHTML = (isVideo ? `<span class="inline-flex items-center gap-1.5 align-middle">${THEME_ICONS.video}<span>${escapeHtml(loc(photo.title))}</span></span>` : escapeHtml(loc(photo.title)));
         if ($('lightboxCamera')) $('lightboxCamera').textContent = photo.camera || '';
         if ($('lightboxCounter')) $('lightboxCounter').textContent = `${alb.code} · ${state.lightboxIndex + 1} / ${alb.photos.length}`;
         updateLightboxFavBtn();
