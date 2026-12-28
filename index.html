@@ -577,9 +577,185 @@
 
     /* Custom subtle scrollbar inside modals */
     .modal-scroll { max-height: calc(100vh - 40px); overflow-y: auto; }
+
+    /* ==================== GAME-STYLE BOOT INTRO SPLASH ==================== */
+    #gameBootSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at 50% 42%, var(--clay-surface) 0%, var(--clay-bg) 74%);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.52s;
+    }
+    #gameBootSplash.is-exiting {
+      opacity: 0;
+      transform: scale(1.07);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #gameBootSplash.is-done { display: none !important; }
+    .boot-hud-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: color-mix(in srgb, var(--clay-terracotta) 48%, transparent);
+      opacity: 0;
+      animation: bootFadeIn 0.45s ease-out 0.12s forwards;
+    }
+    .boot-hud-tl { top: max(20px, env(safe-area-inset-top, 20px)); left: 20px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+    .boot-hud-tr { top: max(20px, env(safe-area-inset-top, 20px)); right: 20px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 6px; }
+    .boot-hud-bl { bottom: max(20px, env(safe-area-inset-bottom, 20px)); left: 20px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 6px; }
+    .boot-hud-br { bottom: max(20px, env(safe-area-inset-bottom, 20px)); right: 20px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; }
+    .boot-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(42px);
+      pointer-events: none;
+      opacity: 0.32;
+      animation: bootOrbFloat 4.2s ease-in-out infinite alternate;
+    }
+    .boot-emblem-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .boot-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 36px;
+      border: 2px solid color-mix(in srgb, var(--clay-terracotta) 45%, transparent);
+      opacity: 0;
+      animation: bootRingPulse 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.18s infinite;
+    }
+    .boot-ring-2 {
+      animation-delay: 0.55s;
+    }
+    .boot-emblem-card {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bootLogoPop 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
+    }
+    .boot-emblem-card::after {
+      content: '';
+      position: absolute;
+      inset: -40% -80%;
+      background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
+      transform: translateX(-100%);
+      animation: bootShine 1.15s ease-in-out 0.42s forwards;
+    }
+    .boot-title {
+      opacity: 0;
+      animation: bootTitleReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+    }
+    .boot-sub {
+      opacity: 0;
+      animation: bootFadeIn 0.5s ease-out 0.48s forwards;
+    }
+    .boot-bar-wrap {
+      opacity: 0;
+      animation: bootFadeIn 0.45s ease-out 0.42s forwards;
+    }
+    .boot-progress-fill {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #c96846 0%, var(--clay-terracotta) 55%, #e38666 100%);
+      transition: width 80ms linear;
+    }
+    .boot-progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: bootBarGlow 1s linear infinite;
+    }
+    @keyframes bootLogoPop {
+      0% { opacity: 0; transform: scale(0.42) rotate(-8deg); }
+      65% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes bootRingPulse {
+      0% { opacity: 0.7; transform: scale(0.86); }
+      100% { opacity: 0; transform: scale(1.48); }
+    }
+    @keyframes bootShine {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(130%); }
+    }
+    @keyframes bootTitleReveal {
+      0% { opacity: 0; transform: translateY(14px); letter-spacing: 0.22em; }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: 0.03em; }
+    }
+    @keyframes bootFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bootOrbFloat {
+      from { transform: translate3d(-12px, -10px, 0) scale(0.95); }
+      to { transform: translate3d(14px, 12px, 0) scale(1.08); }
+    }
+    @keyframes bootBarGlow {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(160%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #gameBootSplash { display: none !important; }
+    }
   </style>
 </head>
 <body>
+  <!-- ==================== GAME-STYLE BOOT INTRO SPLASH ==================== -->
+  <div id="gameBootSplash" role="status" aria-label="Loading my photo fam">
+    <div class="boot-orb" style="width: 240px; height: 240px; top: 14%; left: 16%; background: var(--clay-terracotta);"></div>
+    <div class="boot-orb" style="width: 220px; height: 220px; bottom: 14%; right: 16%; background: #e6b97a; animation-delay: 0.8s;"></div>
+    <div class="boot-hud-corner boot-hud-tl"></div>
+    <div class="boot-hud-corner boot-hud-tr"></div>
+    <div class="boot-hud-corner boot-hud-bl"></div>
+    <div class="boot-hud-corner boot-hud-br"></div>
+
+    <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full gap-5">
+      <div class="boot-emblem-wrap">
+        <div class="boot-ring"></div>
+        <div class="boot-ring boot-ring-2"></div>
+        <div class="boot-emblem-card clay-card p-3">
+          <img src="assets/my-photo-fam-emblem-transparent.png" alt="my photo fam" class="w-full h-full object-contain" onerror="this.style.display='none';" />
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="boot-title font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-wide">my photo fam</h1>
+        <p class="boot-sub font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-muted">PHOTO ARCHIVE · PRESS START</p>
+      </div>
+
+      <div class="boot-bar-wrap w-full max-w-[240px] space-y-2 pt-1">
+        <div class="clay-recessed h-3 rounded-full p-0.5 overflow-hidden">
+          <div id="bootProgressFill" class="boot-progress-fill h-full rounded-full" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between font-mono-tech text-[10px] text-sub px-0.5">
+          <span id="bootStatusText">กำลังเปิดเลนส์กล้อง…</span>
+          <span id="bootProgressPct" class="font-semibold" style="color: var(--clay-terracotta);">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="boot-sub absolute bottom-6 font-mono-tech text-[10px] tracking-widest uppercase text-muted" style="bottom: max(22px, env(safe-area-inset-bottom, 22px));">แตะหน้าจอเพื่อข้าม · TAP TO SKIP</p>
+  </div>
+
   <!-- Top Scroll Progress Bar -->
   <div class="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none bg-transparent">
     <div id="scrollProgressBar" class="h-full w-0 transition-[width] duration-75" style="background: var(--clay-terracotta);"></div>
@@ -5932,9 +6108,68 @@
         return syncedCount >= 0;
       }
 
+      // ==================== GAME-STYLE BOOT INTRO CONTROLLER ====================
+      function initGameBootSplash() {
+        const splash = $('gameBootSplash');
+        if (!splash) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          splash.classList.add('is-done');
+          return;
+        }
+        const fill = $('bootProgressFill');
+        const pctEl = $('bootProgressPct');
+        const statusEl = $('bootStatusText');
+        let dismissed = false;
+        let rafId = null;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const finishSplash = () => {
+          if (dismissed) return;
+          dismissed = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          document.body.style.overflow = prevOverflow || '';
+          splash.classList.add('is-exiting');
+          setTimeout(() => splash.classList.add('is-done'), 540);
+          window.removeEventListener('keydown', onBootKey);
+        };
+        const onBootKey = (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') finishSplash();
+        };
+        splash.addEventListener('click', finishSplash);
+        window.addEventListener('keydown', onBootKey);
+
+        const duration = 1450;
+        const start = performance.now();
+        const step = (now) => {
+          if (dismissed) return;
+          const raw = Math.min(1, (now - start) / duration);
+          // Ease-out game-style curve with snappy finish
+          const eased = raw < 0.7
+            ? (raw / 0.7) * 0.82
+            : 0.82 + ((raw - 0.7) / 0.3) * 0.18;
+          const pct = Math.min(100, Math.round(eased * 100));
+          if (fill) fill.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (statusEl) {
+            if (pct < 35) statusEl.textContent = 'กำลังเปิดเลนส์กล้อง…';
+            else if (pct < 75) statusEl.textContent = 'โหลดอัลบั้มความทรงจำ…';
+            else if (pct < 100) statusEl.textContent = 'จัดแสงและโทนสี…';
+            else statusEl.textContent = 'READY · เข้าสู่คลังภาพ!';
+          }
+          if (raw < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            setTimeout(finishSplash, 220);
+          }
+        };
+        rafId = requestAnimationFrame(step);
+      }
+
       // ==================== INIT ====================
       document.addEventListener('DOMContentLoaded', () => {
         applyTheme();
+        initGameBootSplash();
         bindEvents();
         applyTranslations();
         applyOwnerMode();
