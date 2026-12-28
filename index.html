@@ -904,8 +904,8 @@
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <span>คัดลอกชื่อไฟล์โปรด</span>
               </button>
-              <button type="button" id="downloadFavoritesBtn" class="hidden clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" style="color: var(--clay-danger);" data-i18n="downloadFavoritesBtn">
-                ♥ ดาวน์โหลดรูปโปรด (.ZIP)
+              <button type="button" id="downloadFavoritesBtn" class="hidden clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" style="color: var(--clay-danger);">
+                ♥ บันทึกรูปโปรด
               </button>
               <button type="button" id="downloadAlbumAllBtn" class="clay-btn-primary px-3.5 sm:px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadWholeAlbum">
                 ดาวน์โหลดทั้งอัลบั้ม (.ZIP)
@@ -946,7 +946,7 @@
     <button type="button" id="selectAllInAlbumBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="selectAllBtn">ทั้งหมด</button>
     <button type="button" id="copySelectedNamesBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="คัดลอกชื่อไฟล์ที่เลือกสำหรับ Lightroom"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>ชื่อไฟล์</span></button>
     <button type="button" id="clearSelectionBtn" class="clay-pill px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap" data-i18n="clearSel">ล้างที่เลือก</button>
-    <button type="button" id="downloadSelectedBtn" class="clay-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadZipBtn">ดาวน์โหลด .ZIP</button>
+    <button type="button" id="downloadSelectedBtn" class="clay-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap">บันทึกรูปที่เลือก</button>
   </div>
 
   <!-- ==================== FLOATING BACK TO TOP ==================== -->
@@ -1225,6 +1225,58 @@
       <div class="clay-recessed h-3 rounded-full overflow-hidden p-0.5">
         <div id="downloadProgressFill" class="h-full rounded-full transition-all duration-200" style="width: 0%; background: var(--clay-terracotta);"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== BATCH MULTI-SAVE MODAL (MOBILE-FIRST) ==================== -->
+  <div id="batchSaveModal" role="dialog" aria-modal="true" aria-hidden="true"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-modal="batchSaveModal"></div>
+    <div class="modal-spring modal-scroll relative z-10 w-full max-w-lg max-h-[90vh] clay-card rounded-[32px] p-5 sm:p-7 space-y-4">
+      <button type="button" data-close-modal="batchSaveModal" aria-label="Close"
+        class="clay-pill w-9 h-9 rounded-2xl flex items-center justify-center absolute top-4 right-4 cursor-pointer">✕</button>
+      <div class="pr-10 space-y-1">
+        <p class="font-mono-tech text-[10px] uppercase tracking-widest text-muted">MULTI-PHOTO SAVE</p>
+        <h3 id="batchSaveTitle" class="font-serif-editorial text-2xl font-semibold">บันทึกรูปที่เลือก</h3>
+        <p id="batchSaveMeta" class="font-mono-tech text-xs text-sub"></p>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-sub">เลือกขนาดไฟล์</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-batch-quality="web" class="clay-btn-primary px-3 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer text-center">
+            <div>โซเชียล (2048px)</div>
+            <div class="text-[10px] opacity-80 font-normal mt-0.5">ไฟล์เบา โหลดไว</div>
+          </button>
+          <button type="button" data-batch-quality="full" class="clay-pill px-3 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer text-center">
+            <div>ต้นฉบับเต็ม (Full-Res)</div>
+            <div class="text-[10px] text-muted font-normal mt-0.5">ความละเอียดสูงสุด</div>
+          </button>
+        </div>
+      </div>
+
+      <div id="batchSaveProgressWrap" class="hidden space-y-1.5">
+        <p id="batchSaveProgressText" class="font-mono-tech text-[11px] text-sub text-center">กำลังเตรียมไฟล์…</p>
+        <div class="clay-recessed h-2.5 rounded-full overflow-hidden p-0.5">
+          <div id="batchSaveProgressFill" class="h-full rounded-full transition-all duration-200" style="width: 0%; background: var(--clay-terracotta);"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button type="button" id="batchSaveDirectBtn" class="clay-btn-primary flex-1 px-4 py-3 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="batchSaveDirectLabel">บันทึกลงคลังภาพ / แยกไฟล์</span>
+        </button>
+        <button type="button" id="batchSaveZipBtn" class="clay-pill px-4 py-3 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap">
+          ดาวน์โหลด .ZIP
+        </button>
+      </div>
+
+      <p id="batchSaveHint" class="text-[11px] text-muted leading-relaxed">
+        บนมือถือ (iPhone/Android) กดปุ่มหลักแล้วเลือก “บันทึกภาพ” เพื่อเก็บเข้าคลังภาพทันที หรือแตะปุ่ม ↓ ด้านล่างเพื่อบันทึกทีละรูปได้เช่นกัน
+      </p>
+
+      <div id="batchSavePreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-0.5"></div>
     </div>
   </div>
 
@@ -4651,6 +4703,145 @@
         }
       }
 
+      let batchSavePhotos = [];
+      let batchSaveAlbum = null;
+      let batchSaveLabel = 'selected';
+      let batchSaveQuality = 'web';
+
+      function getPhotoUrlForQuality(photo, quality) {
+        if (!photo) return '';
+        if (photo.mediaType === 'video') return photo.downloadUrl || photo.url || '';
+        if (quality === 'web') {
+          if (photo.downloadUrl) return photo.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w2048&id=');
+          if (photo.url) return photo.url.replace(/=s0$/, '=w2048');
+          return photo.thumb || photo.url || '';
+        }
+        return photo.downloadUrl || photo.url || photo.thumb || '';
+      }
+
+      function updateBatchQualityButtons() {
+        document.querySelectorAll('[data-batch-quality]').forEach((btn) => {
+          const active = btn.getAttribute('data-batch-quality') === batchSaveQuality;
+          btn.className = `${active ? 'clay-btn-primary' : 'clay-pill'} px-3 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer text-center`;
+        });
+      }
+
+      function openBatchSaveModal(photos, alb, label = 'selected') {
+        if (!photos || !photos.length) return;
+        batchSavePhotos = photos.slice();
+        batchSaveAlbum = alb || getActiveAlbum();
+        batchSaveLabel = label;
+        updateBatchQualityButtons();
+        if ($('batchSaveTitle')) $('batchSaveTitle').textContent = label === 'favorites' ? 'บันทึกรูปโปรด' : 'บันทึกรูปที่เลือก';
+        if ($('batchSaveMeta')) $('batchSaveMeta').textContent = `เลือกไว้ ${photos.length} รายการ · ${batchSaveAlbum ? loc(batchSaveAlbum.title) : ''}`;
+        if ($('batchSaveProgressWrap')) $('batchSaveProgressWrap').classList.add('hidden');
+        if ($('batchSaveDirectBtn')) $('batchSaveDirectBtn').disabled = false;
+        const grid = $('batchSavePreviewGrid');
+        if (grid) {
+          grid.innerHTML = photos.map((p, i) => {
+            const thumb = p.downloadUrl ? p.downloadUrl.replace('/uc?export=download&id=', '/thumbnail?sz=w400&id=') : (p.thumb || p.url);
+            return `
+              <div class="relative clay-recessed rounded-xl overflow-hidden aspect-square group">
+                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(loc(p.title))}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+                <button type="button" data-batch-single="${i}" title="บันทึกรูปนี้" class="absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full clay-card flex items-center justify-center text-xs font-bold shadow cursor-pointer hover:scale-105">↓</button>
+              </div>`;
+          }).join('');
+          grid.querySelectorAll('[data-batch-single]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-batch-single'));
+              const p = batchSavePhotos[idx];
+              if (!p) return;
+              if (batchSaveQuality === 'web' && p.mediaType !== 'video') downloadWebSizePhoto(p);
+              else downloadSinglePhoto(p);
+            });
+          });
+        }
+        openModal('batchSaveModal');
+      }
+
+      async function runBatchDirectSave() {
+        if (!batchSavePhotos.length) return;
+        const btn = $('batchSaveDirectBtn');
+        const wrap = $('batchSaveProgressWrap');
+        const fill = $('batchSaveProgressFill');
+        const text = $('batchSaveProgressText');
+        if (btn) btn.disabled = true;
+        if (wrap) wrap.classList.remove('hidden');
+        if (fill) fill.style.width = '5%';
+
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        const canShareFiles = isMobile && typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
+        const total = batchSavePhotos.length;
+        const fetchedFiles = [];
+        let directDownloaded = 0;
+        let fallbackOpened = 0;
+
+        for (let i = 0; i < total; i++) {
+          const p = batchSavePhotos[i];
+          const pct = Math.round(((i + 0.5) / total) * 100);
+          if (fill) fill.style.width = `${pct}%`;
+          if (text) text.textContent = `กำลังเตรียมไฟล์ ${i + 1} / ${total} (${pct}%)`;
+          const url = getPhotoUrlForQuality(p, batchSaveQuality);
+          const name = `myphotofam-${String(i + 1).padStart(2, '0')}-${safeFilename(loc(p.title) || p.id)}.${p.mediaType === 'video' ? 'mp4' : 'jpg'}`;
+          try {
+            const res = await fetch(url, { mode: 'cors' });
+            if (!res.ok) throw new Error('fetch failed');
+            const blob = await res.blob();
+            if (canShareFiles && fetchedFiles.length < 15 && p.mediaType !== 'video') {
+              fetchedFiles.push(new File([blob], name, { type: blob.type || 'image/jpeg' }));
+            } else {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = name;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+              directDownloaded++;
+              await new Promise((r) => setTimeout(r, 320));
+            }
+          } catch {
+            if (i < 5) {
+              window.open(url, '_blank', 'noopener');
+              fallbackOpened++;
+              await new Promise((r) => setTimeout(r, 280));
+            }
+          }
+        }
+
+        if (fill) fill.style.width = '100%';
+        if (fetchedFiles.length > 0 && navigator.canShare({ files: fetchedFiles })) {
+          if (text) text.textContent = `พร้อมบันทึก ${fetchedFiles.length} ภาพเข้าคลังภาพแล้ว`;
+          try {
+            await navigator.share({
+              title: batchSaveAlbum ? loc(batchSaveAlbum.title) : 'my photo fam',
+              files: fetchedFiles
+            });
+            showToast(`ส่ง ${fetchedFiles.length} ภาพไปหน้าบันทึกของเครื่องแล้ว`);
+          } catch (err) {
+            if (!err || err.name !== 'AbortError') {
+              fetchedFiles.forEach((f) => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(f);
+                a.download = f.name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+              });
+            }
+          }
+        } else if (directDownloaded > 0) {
+          if (text) text.textContent = `ดาวน์โหลดเสร็จแล้ว ${directDownloaded} ไฟล์`;
+          showToast(`ดาวน์โหลดแยกไฟล์เรียบร้อย ${directDownloaded} รายการ`);
+        } else if (fallbackOpened > 0) {
+          if (text) text.textContent = `เปิดหน้าดาวน์โหลดแล้ว ${fallbackOpened} ไฟล์ (หรือแตะ ↓ ด้านล่างทีละรูป)`;
+          showToast('เปิดหน้าดาวน์โหลดให้แล้ว หรือแตะปุ่ม ↓ ด้านล่างเพื่อบันทึกทีละรูป');
+        } else {
+          if (text) text.textContent = 'แตะปุ่ม ↓ บนรูปด้านล่างเพื่อบันทึกทีละรูป หรือกดดาวน์โหลด .ZIP';
+        }
+        if (btn) btn.disabled = false;
+      }
+
       async function downloadPhotosAsZip(photos, zipName) {
         if (!photos.length) return;
         openModal('downloadModal');
@@ -5176,11 +5367,7 @@
           if (!alb) return;
           const favs = getAlbumFavoritePhotos(alb);
           if (!favs.length) return;
-          if (alb.source === 'drive' && alb.driveFolderUrl) {
-            requireUnlock(() => openDriveAlbumDownload(alb));
-            return;
-          }
-          requireUnlock(() => downloadPhotosAsZip(favs, `myphoto-${alb.id}-favorites.zip`));
+          requireUnlock(() => openBatchSaveModal(favs, alb, 'favorites'));
         });
         on('toggleSelectModeBtn', 'click', () => {
           state.selectMode = !state.selectMode;
@@ -5206,11 +5393,24 @@
           if (!alb) return;
           const chosen = alb.photos.filter((p) => state.selectedIds.has(p.id));
           if (!chosen.length) return;
-          if (alb.source === 'drive' && alb.driveFolderUrl) {
-            requireUnlock(() => openDriveAlbumDownload(alb));
+          requireUnlock(() => openBatchSaveModal(chosen, alb, 'selected'));
+        });
+        document.querySelectorAll('[data-batch-quality]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            batchSaveQuality = btn.getAttribute('data-batch-quality') || 'web';
+            updateBatchQualityButtons();
+          });
+        });
+        on('batchSaveDirectBtn', 'click', runBatchDirectSave);
+        on('batchSaveZipBtn', 'click', () => {
+          if (!batchSavePhotos.length) return;
+          closeModal('batchSaveModal');
+          if (batchSaveAlbum && batchSaveAlbum.source === 'drive' && batchSaveAlbum.driveFolderUrl && batchSaveQuality === 'full') {
+            openDriveAlbumDownload(batchSaveAlbum);
             return;
           }
-          requireUnlock(() => downloadPhotosAsZip(chosen, `myphoto-${alb.id}-selected.zip`));
+          const zipName = `myphotofam-${safeFilename(batchSaveAlbum ? batchSaveAlbum.code || batchSaveAlbum.id : 'album')}-${batchSaveLabel}.zip`;
+          downloadPhotosAsZip(batchSavePhotos, zipName);
         });
         on('downloadAlbumAllBtn', 'click', () => {
           const alb = getActiveAlbum();
