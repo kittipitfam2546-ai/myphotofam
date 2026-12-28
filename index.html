@@ -2156,13 +2156,19 @@
 
       function buildExportCode() {
         const cfgObj = {
+          driveBridgeUrl: runtimeConfig.driveBridgeUrl || '',
           clientPasscodeHash: runtimeConfig.clientPasscodeHash,
           ownerPasscodeHash: runtimeConfig.ownerPasscodeHash,
           clientPasscodeHint: runtimeConfig.clientPasscodeHint,
+          watermarkEnabled: Boolean(runtimeConfig.watermarkEnabled),
+          watermarkOpacity: Number(runtimeConfig.watermarkOpacity) || 70,
+          pinnedAlbumId: pinnedAlbumId || '',
+          albumCoverStyles: albumCoverStyles || {},
           swappedPoses: state.swappedPoses,
           standeeLayout: state.standeeLayout
         };
-        return `const SITE_CONFIG = ${JSON.stringify(cfgObj, null, 2)};\n\nconst DEFAULT_ALBUMS = ${JSON.stringify(albums, null, 2)};`;
+        const localAlbums = albums.filter((a) => a.source !== 'drive');
+        return `const SITE_CONFIG = ${JSON.stringify(cfgObj, null, 2)};\n\nconst DEFAULT_ALBUMS = ${JSON.stringify(localAlbums, null, 2)};`;
       }
 
       function openExportConfigModal() {
@@ -2286,7 +2292,11 @@
 
       // ==================== LEVEL 1: PINNED FEATURED & FILTERS ====================
       let pinnedAlbumId = (function loadPinnedAlbumId() {
-        try { return localStorage.getItem(PINNED_ALBUM_STORAGE_KEY) || ''; } catch (_) { return ''; }
+        try {
+          const saved = localStorage.getItem(PINNED_ALBUM_STORAGE_KEY);
+          if (saved !== null) return saved;
+        } catch (_) {}
+        return (runtimeConfig && runtimeConfig.pinnedAlbumId) || '';
       })();
       let activeAlbumCategory = 'all';
       let activeAlbumMonth = 'all';
@@ -2295,7 +2305,7 @@
         if (!state.isOwner || !albumId) return;
         if (pinnedAlbumId === albumId) {
           pinnedAlbumId = '';
-          try { localStorage.removeItem(PINNED_ALBUM_STORAGE_KEY); } catch (_) {}
+          try { localStorage.setItem(PINNED_ALBUM_STORAGE_KEY, ''); } catch (_) {}
           showToast('ยกเลิกการปักหมุดอัลบั้มเด่นแล้ว');
         } else {
           pinnedAlbumId = albumId;
@@ -2608,12 +2618,15 @@
 
       // ==================== COVER GRAPHIC STUDIO ==================== 
       let albumCoverStyles = (function loadAlbumCovers() {
+        const shared = (runtimeConfig && runtimeConfig.albumCoverStyles && typeof runtimeConfig.albumCoverStyles === 'object')
+          ? runtimeConfig.albumCoverStyles
+          : {};
         try {
           const raw = localStorage.getItem(ALBUM_COVERS_STORAGE_KEY);
           const parsed = raw ? JSON.parse(raw) : {};
-          return parsed && typeof parsed === 'object' ? parsed : {};
+          return parsed && typeof parsed === 'object' ? { ...shared, ...parsed } : { ...shared };
         } catch (_) {
-          return {};
+          return { ...shared };
         }
       })();
 
