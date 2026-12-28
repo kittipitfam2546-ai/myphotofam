@@ -812,6 +812,20 @@
         </div>
       </div>
 
+      <!-- Level 1: Featured / Pinned Album Banner -->
+      <div id="featuredAlbumSlot" class="hidden mb-5 sm:mb-7"></div>
+
+      <!-- Level 1: Category & Month Filter Bar -->
+      <div id="albumFilterBar" class="hidden mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div id="albumCategoryChips" class="no-scrollbar flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="albumMonthSelect" aria-label="กรองตามเดือน" class="clay-input px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">
+            <option value="all">ทุกเดือน</option>
+          </select>
+          <button type="button" id="albumFilterResetBtn" class="hidden clay-pill px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--clay-terracotta)] cursor-pointer whitespace-nowrap">ล้างตัวกรอง</button>
+        </div>
+      </div>
+
       <!-- Level 1: Albums Grid -->
       <div id="albumsGrid" class="albums-grid grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"></div>
 
@@ -1557,6 +1571,7 @@
       const CONFIG_STORAGE_KEY = 'myphoto_site_config_v1';
       const ALBUMS_STORAGE_KEY = 'myphoto_albums_v4';
       const ALBUM_COVERS_STORAGE_KEY = 'myphoto_album_covers_v1';
+      const PINNED_ALBUM_STORAGE_KEY = 'myphoto_pinned_album_v1';
       const FAVORITES_STORAGE_KEY = 'myphoto_favorites_v1';
       const GRID_DENSITY_STORAGE_KEY = 'myphoto_grid_density_v1';
       const LANG_STORAGE_KEY = 'myphoto_lang_v1';
@@ -2247,33 +2262,247 @@
         updateSelectionDock();
       }
 
+      // ==================== LEVEL 1: PINNED FEATURED & FILTERS ====================
+      let pinnedAlbumId = (function loadPinnedAlbumId() {
+        try { return localStorage.getItem(PINNED_ALBUM_STORAGE_KEY) || ''; } catch (_) { return ''; }
+      })();
+      let activeAlbumCategory = 'all';
+      let activeAlbumMonth = 'all';
+
+      function togglePinAlbum(albumId) {
+        if (!state.isOwner || !albumId) return;
+        if (pinnedAlbumId === albumId) {
+          pinnedAlbumId = '';
+          try { localStorage.removeItem(PINNED_ALBUM_STORAGE_KEY); } catch (_) {}
+          showToast('ยกเลิกการปักหมุดอัลบั้มเด่นแล้ว');
+        } else {
+          pinnedAlbumId = albumId;
+          try { localStorage.setItem(PINNED_ALBUM_STORAGE_KEY, albumId); } catch (_) {}
+          showToast('ปักหมุดอัลบั้มเด่นขึ้นด้านบนหน้าแรกแล้ว');
+        }
+        renderAlbums();
+      }
+
+      const ALBUM_CATEGORIES = [
+        { id: 'all', label: 'ทั้งหมด' },
+        { id: 'ceremony', label: 'พิธีการ & วันสำคัญ', re: /(พิธี|ไหว้ครู|ถวายพระพร|เฉลิมพระเกียรติ|แห่เทียน|สวดมนต์|มุทิตา|ประดับบ่า|ต้อนรับ|ภาษาไทย|คริสต์มาส|คริสมาส|christmas)/i },
+        { id: 'activity', label: 'กีฬา & ค่าย/กิจกรรม', re: /(กีฬาสี|กีฬา|ค่าย|ทัศนศึกษา|ลูกเสือ|หน้าเสาธง|เลือกตั้ง|ต่อต้านยาเสพติด|กิจกรรม)/i },
+        { id: 'academic', label: 'อบรม & วิชาการ', re: /(อบรม|ประชุม|นิเทศ|นิเทษ|แข่งขัน|เเข่งขัน|วิทยา|คณิต|สัมนา|สัมมนา|port\s*folio|เกียรติบัตร|ndlp|smart\s*rbp|ipad|ผลิตภัณฑ์|ประฐมนิเทศ|ปฐมนิเทศ)/i },
+        { id: 'other', label: 'อื่น ๆ' }
+      ];
+
+      function detectAlbumCategory(alb) {
+        const text = [alb && alb.title && alb.title.th, alb && alb.title && alb.title.en, alb && alb.subtitle && alb.subtitle.th].filter(Boolean).join(' ');
+        for (const cat of ALBUM_CATEGORIES) {
+          if (cat.re && cat.re.test(text)) return cat.id;
+        }
+        return 'other';
+      }
+
+      const THAI_MONTH_SHORT = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const EN_MONTH_MAP = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+      function extractAlbumMonthKey(alb) {
+        const raw = `${(alb && alb.date) || ''} ${(alb && alb.title && alb.title.th) || ''}`;
+        let m = raw.match(/(20\d{2})[-/_](\d{1,2})[-/_](\d{1,2})/);
+        if (m) {
+          const y = Number(m[1]), mo = Number(m[2]);
+          if (mo >= 1 && mo <= 12) return `${y}-${String(mo).padStart(2, '0')}`;
+        }
+        m = raw.match(/(\d{1,2})[-/_](\d{1,2})[-/_](20\d{2}|25\d{2}|\d{2})\b/);
+        if (m) {
+          const mo = Number(m[2]);
+          let y = Number(m[3]);
+          if (y < 100) y = (y >= 60 ? 2500 + y - 543 : 2000 + y);
+          else if (y > 2400) y = y - 543;
+          if (mo >= 1 && mo <= 12) return `${y}-${String(mo).padStart(2, '0')}`;
+        }
+        m = raw.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(20\d{2})\b/i);
+        if (m) {
+          const mo = EN_MONTH_MAP[m[1].toLowerCase().slice(0, 3)];
+          if (mo) return `${Number(m[2])}-${String(mo).padStart(2, '0')}`;
+        }
+        return '';
+      }
+
+      function formatThaiMonthKey(key) {
+        const parts = String(key || '').split('-');
+        if (parts.length !== 2) return key;
+        const y = Number(parts[0]) + 543;
+        const mo = Number(parts[1]);
+        return `${THAI_MONTH_SHORT[mo] || parts[1]} ${y}`;
+      }
+
+      function renderAlbumFilterBar() {
+        const bar = $('albumFilterBar');
+        const chipsEl = $('albumCategoryChips');
+        const monthSel = $('albumMonthSelect');
+        const resetBtn = $('albumFilterResetBtn');
+        if (!bar || !chipsEl || !monthSel) return;
+
+        if (!albums.length || state.activeAlbumId) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+
+        const catCounts = { all: albums.length };
+        const monthCounts = {};
+        albums.forEach((alb) => {
+          const c = detectAlbumCategory(alb);
+          catCounts[c] = (catCounts[c] || 0) + 1;
+          const mk = extractAlbumMonthKey(alb);
+          if (mk) monthCounts[mk] = (monthCounts[mk] || 0) + 1;
+        });
+
+        chipsEl.innerHTML = ALBUM_CATEGORIES
+          .filter((c) => c.id === 'all' || (catCounts[c.id] || 0) > 0)
+          .map((c) => {
+            const active = activeAlbumCategory === c.id;
+            return `<button type="button" data-filter-cat="${c.id}" class="${active ? 'clay-btn-primary' : 'clay-pill'} px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap">${escapeHtml(c.label)} <span class="opacity-75 font-mono-tech text-[10px]">(${catCounts[c.id] || 0})</span></button>`;
+          }).join('');
+
+        chipsEl.querySelectorAll('[data-filter-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeAlbumCategory = btn.getAttribute('data-filter-cat') || 'all';
+            renderAlbums();
+          });
+        });
+
+        const monthKeys = Object.keys(monthCounts).sort().reverse();
+        if (activeAlbumMonth !== 'all' && !monthCounts[activeAlbumMonth]) activeAlbumMonth = 'all';
+        monthSel.innerHTML = `<option value="all">ทุกเดือน (${albums.length})</option>` + monthKeys
+          .map((mk) => `<option value="${escapeHtml(mk)}"${activeAlbumMonth === mk ? ' selected' : ''}>${escapeHtml(formatThaiMonthKey(mk))} (${monthCounts[mk]})</option>`)
+          .join('');
+        monthSel.value = activeAlbumMonth;
+        monthSel.onchange = () => {
+          activeAlbumMonth = monthSel.value || 'all';
+          renderAlbums();
+        };
+
+        const hasFilter = activeAlbumCategory !== 'all' || activeAlbumMonth !== 'all' || Boolean((state.albumSearch || '').trim());
+        if (resetBtn) {
+          resetBtn.classList.toggle('hidden', !hasFilter);
+          resetBtn.onclick = () => {
+            activeAlbumCategory = 'all';
+            activeAlbumMonth = 'all';
+            state.albumSearch = '';
+            if ($('albumSearchInput')) $('albumSearchInput').value = '';
+            renderAlbums();
+          };
+        }
+      }
+
+      function renderFeaturedAlbum(filtered, hasActiveFilter) {
+        const slot = $('featuredAlbumSlot');
+        if (!slot) return;
+        if (hasActiveFilter || state.activeAlbumId || !albums.length) {
+          slot.classList.add('hidden');
+          slot.innerHTML = '';
+          return;
+        }
+
+        const pinnedAlb = pinnedAlbumId ? albums.find((a) => a.id === pinnedAlbumId) : null;
+        const featured = pinnedAlb || (albums.length >= 2 ? albums[0] : null);
+        if (!featured) {
+          slot.classList.add('hidden');
+          slot.innerHTML = '';
+          return;
+        }
+
+        const isManualPin = Boolean(pinnedAlb);
+        const custom = getAlbumCoverStyle(featured.id);
+        const media = resolveCoverMedia(featured, custom);
+        const useQueue = shouldUseDriveQueueForCover(featured, custom);
+        const titleText = (custom && custom.title && custom.title.trim()) ? custom.title.trim() : loc(featured.title);
+        const accent = (custom && custom.accent) || '#e38666';
+        const pos = (custom && custom.pos) || 'center';
+        const posClass = pos === 'top' ? 'object-top' : (pos === 'bottom' ? 'object-bottom' : 'object-center');
+        const isDrive = featured.source === 'drive';
+        const photoCount = featured.photos ? featured.photos.length : 0;
+        const countLabel = (isDrive && !featured.lazyLoaded && photoCount === 0) ? 'Google Drive' : `${photoCount} ${t('photosUnit')}`;
+
+        slot.classList.remove('hidden');
+        slot.innerHTML = `
+          <article data-open-album="${escapeHtml(featured.id)}" class="clay-card rounded-[26px] sm:rounded-[34px] p-2.5 sm:p-3.5 cursor-pointer group transition-all duration-300 hover:-translate-y-1">
+            <div class="grid grid-cols-1 md:grid-cols-[1.15fr_1fr] gap-3.5 sm:gap-6 items-center">
+              <div class="relative clay-recessed ${useQueue ? 'photo-skeleton' : ''} rounded-[18px] sm:rounded-[24px] overflow-hidden aspect-[16/10]">
+                ${media.primary
+                  ? (useQueue
+                    ? `<img data-drive-src="${escapeHtml(media.primary)}" data-drive-fallback="${escapeHtml(media.fallback)}" alt="${escapeHtml(titleText)}" decoding="async" referrerpolicy="no-referrer" class="photo-fade w-full h-full object-cover ${posClass} transition-transform duration-700 group-hover:scale-105" />`
+                    : `<img src="${escapeHtml(media.primary)}" alt="${escapeHtml(titleText)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover ${posClass} transition-transform duration-700 group-hover:scale-105" />`)
+                  : ''}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none"></div>
+                <span class="absolute top-3 left-3 px-3 py-1 rounded-full font-mono-tech text-[10px] font-semibold tracking-wider text-white bg-black/50 backdrop-blur-md border border-white/20">${isManualPin ? '📌 ปักหมุดแนะนำ · FEATURED' : '✨ อัลบั้มล่าสุด · LATEST'}</span>
+              </div>
+              <div class="px-2 pb-2 md:py-3 md:pr-4 space-y-2.5 sm:space-y-3.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="clay-recessed px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] font-semibold text-sub">${escapeHtml(featured.code || 'ALBUM')}</span>
+                  <span class="font-mono-tech text-[11px] text-muted">${escapeHtml(countLabel)} · ${escapeHtml(featured.date || '')}</span>
+                </div>
+                <div class="w-10 h-0.5 rounded-full" style="background:${escapeHtml(accent)};"></div>
+                <h3 class="font-serif-editorial text-xl sm:text-3xl font-semibold leading-snug">${escapeHtml(titleText)}</h3>
+                <p class="text-xs sm:text-sm text-sub line-clamp-2">${escapeHtml(loc(featured.subtitle))}</p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="clay-btn-primary px-4 sm:px-5 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5">เปิดดูอัลบั้ม <span>→</span></span>
+                  <button type="button" data-design-cover="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">🎨 แต่งปก</button>
+                  <button type="button" data-pin-album="${escapeHtml(featured.id)}" class="owner-only clay-pill px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${isManualPin ? '📌 เลิกปักหมุด' : '📌 ปักหมุดอัลบั้มนี้'}</button>
+                </div>
+              </div>
+            </div>
+          </article>`;
+
+        slot.querySelectorAll('[data-open-album]').forEach((card) => {
+          card.addEventListener('click', () => openAlbum(card.getAttribute('data-open-album')));
+        });
+        slot.querySelectorAll('[data-design-cover]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCoverStudio(btn.getAttribute('data-design-cover'));
+          });
+        });
+        slot.querySelectorAll('[data-pin-album]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePinAlbum(btn.getAttribute('data-pin-album'));
+          });
+        });
+      }
+
       // ==================== LEVEL 1: ALBUMS ====================
       function renderAlbums() {
         const grid = $('albumsGrid');
         const badge = $('albumCountBadge');
         if (!grid) return;
 
+        renderAlbumFilterBar();
+
         const q = (state.albumSearch || '').trim().toLowerCase();
         if ($('albumSearchClearBtn')) $('albumSearchClearBtn').classList.toggle('hidden', !q);
-        const filtered = !q
-          ? albums
-          : albums.filter((alb) => {
-              const haystack = [
-                alb.code,
-                alb.date,
-                alb.title && alb.title.th,
-                alb.title && alb.title.en,
-                alb.subtitle && alb.subtitle.th,
-                alb.subtitle && alb.subtitle.en
-              ].filter(Boolean).join(' ').toLowerCase();
-              return haystack.includes(q);
-            });
+        const hasActiveFilter = Boolean(q) || activeAlbumCategory !== 'all' || activeAlbumMonth !== 'all';
 
-        if (badge) badge.textContent = q ? `${filtered.length} / ${albums.length} ${t('albumsUnit')}` : `${filtered.length} ${t('albumsUnit')}`;
+        const filtered = albums.filter((alb) => {
+          if (activeAlbumCategory !== 'all' && detectAlbumCategory(alb) !== activeAlbumCategory) return false;
+          if (activeAlbumMonth !== 'all' && extractAlbumMonthKey(alb) !== activeAlbumMonth) return false;
+          if (!q) return true;
+          const haystack = [
+            alb.code,
+            alb.date,
+            alb.title && alb.title.th,
+            alb.title && alb.title.en,
+            alb.subtitle && alb.subtitle.th,
+            alb.subtitle && alb.subtitle.en
+          ].filter(Boolean).join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        renderFeaturedAlbum(filtered, hasActiveFilter);
+
+        if (badge) badge.textContent = hasActiveFilter ? `${filtered.length} / ${albums.length} ${t('albumsUnit')}` : `${filtered.length} ${t('albumsUnit')}`;
         updateArchiveStats();
 
         if (!filtered.length) {
-          const msg = q ? t('emptyAlbumsSearch') : t('emptyAlbums');
+          const msg = hasActiveFilter ? t('emptyAlbumsSearch') : t('emptyAlbums');
           grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center text-sm text-sub">${escapeHtml(msg)}</div>`;
           return;
         }
@@ -2289,7 +2518,8 @@
             </article>`;
         }).join('');
 
-        const driveCoverQueue = Array.from(grid.querySelectorAll('img[data-drive-src]'));
+        const featuredQueue = $('featuredAlbumSlot') ? Array.from($('featuredAlbumSlot').querySelectorAll('img[data-drive-src]')) : [];
+        const driveCoverQueue = [...featuredQueue, ...Array.from(grid.querySelectorAll('img[data-drive-src]'))];
         if (driveCoverQueue.length) {
           let activeCount = 0;
           const MAX_CONCURRENT = 5;
@@ -2327,6 +2557,12 @@
 
         grid.querySelectorAll('[data-open-album]').forEach((card) => {
           card.addEventListener('click', () => openAlbum(card.getAttribute('data-open-album')));
+        });
+        grid.querySelectorAll('[data-pin-album]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePinAlbum(btn.getAttribute('data-pin-album'));
+          });
         });
         grid.querySelectorAll('[data-design-cover]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
@@ -2409,8 +2645,10 @@
         const countLabel = (isDrive && !alb.lazyLoaded && photoCount === 0) ? 'Google Drive' : `${photoCount} ${t('photosUnit')}`;
         const metaLine = `${countLabel} · ${alb.date || ''}`;
 
+        const isPinned = pinnedAlbumId === alb.id;
         const ownerControls = interactive ? `
           <div class="owner-only flex items-center gap-1">
+            <button type="button" data-pin-album="${escapeHtml(alb.id)}" title="${isPinned ? 'ยกเลิกปักหมุด' : 'ปักหมุดอัลบั้มเด่น'}" class="${isPinned ? 'clay-btn-primary' : 'clay-card'} w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">📌</button>
             <button type="button" data-design-cover="${escapeHtml(alb.id)}" title="แต่งหน้าปกกราฟิก" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">🎨</button>
             <button type="button" data-edit-album="${escapeHtml(alb.id)}" title="Edit album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs hover:scale-105 cursor-pointer">✎</button>
             <button type="button" data-delete-album="${escapeHtml(alb.id)}" title="Delete album" class="clay-card w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs text-[var(--clay-danger)] hover:scale-105 cursor-pointer">✕</button>
@@ -2908,6 +3146,8 @@
         state.selectedIds.clear();
         state.selectMode = false;
         if ($('albumsHeader')) $('albumsHeader').classList.add('hidden');
+        if ($('featuredAlbumSlot')) $('featuredAlbumSlot').classList.add('hidden');
+        if ($('albumFilterBar')) $('albumFilterBar').classList.add('hidden');
         if ($('albumsGrid')) $('albumsGrid').classList.add('hidden');
         if ($('albumDetailView')) $('albumDetailView').classList.remove('hidden');
         if (alb.source === 'drive' && !alb.lazyLoaded) {
@@ -2915,7 +3155,7 @@
         }
         renderAlbumDetail();
         updateSelectionDock();
-        document.title = `${loc(alb.title)} — my photo`;
+        document.title = `${loc(alb.title)} — my photo fam`;
         if (!opts.fromHash) {
           const targetHash = `#album=${encodeURIComponent(albumId)}`;
           if (window.location.hash !== targetHash) window.location.hash = targetHash;
