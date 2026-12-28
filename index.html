@@ -902,9 +902,26 @@
           </div>
         </div>
 
-        <div id="albumSubfolderBar" class="hidden flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div class="relative w-full sm:max-w-xs shrink-0">
+            <input type="search" id="albumPhotoSearchInput" placeholder="ค้นหาชื่อไฟล์รูป เช่น IMG_8126…" aria-label="Search photos in album"
+              class="clay-input w-full rounded-2xl pl-9 pr-8 py-2 text-xs font-medium" />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted pointer-events-none">🔍</span>
+            <button type="button" id="albumPhotoSearchClearBtn" aria-label="Clear photo search"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full clay-pill text-[10px] flex items-center justify-center cursor-pointer">✕</button>
+          </div>
+          <div id="albumSubfolderBar" class="hidden flex-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
 
         <div id="albumPhotosGrid" class="photos-grid is-compact grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-3.5"></div>
+
+        <div id="albumLoadMoreWrap" class="hidden flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+          <span id="albumLoadMoreMeta" class="font-mono-tech text-xs text-muted"></span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="loadMorePhotosBtn" class="clay-btn-primary px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">โหลดเพิ่มอีก 80 รูป</button>
+            <button type="button" id="loadAllPhotosBtn" class="clay-pill px-4 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer">แสดงทั้งหมด</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -3206,8 +3223,11 @@
         return parseHashRoute().albumId;
       }
 
+      const PHOTO_PAGE_SIZE = 80;
       let activeSubFolder = 'all';
       let showVideosOnly = false;
+      let albumPhotoSearch = '';
+      let visiblePhotoLimit = PHOTO_PAGE_SIZE;
 
       function openAlbum(albumId, opts = {}) {
         const alb = albums.find((a) => a.id === albumId);
@@ -3216,6 +3236,10 @@
         state.showFavoritesOnly = false;
         showVideosOnly = false;
         activeSubFolder = 'all';
+        albumPhotoSearch = '';
+        visiblePhotoLimit = PHOTO_PAGE_SIZE;
+        if ($('albumPhotoSearchInput')) $('albumPhotoSearchInput').value = '';
+        if ($('albumPhotoSearchClearBtn')) $('albumPhotoSearchClearBtn').classList.add('hidden');
         state.selectedIds.clear();
         state.selectMode = false;
         if ($('albumsHeader')) $('albumsHeader').classList.add('hidden');
@@ -3368,6 +3392,7 @@
             subBar.querySelectorAll('[data-subfolder-filter]').forEach((btn) => {
               btn.addEventListener('click', () => {
                 activeSubFolder = btn.dataset.subfolderFilter || 'all';
+                visiblePhotoLimit = PHOTO_PAGE_SIZE;
                 renderAlbumDetail();
               });
             });
@@ -3377,26 +3402,58 @@
           }
         }
 
+        const photoQuery = albumPhotoSearch.trim().toLowerCase();
         const displayEntries = alb.photos
           .map((photo, idx) => ({ photo, idx }))
           .filter(({ photo }) => {
             if (state.showFavoritesOnly && !isPhotoFavorited(alb.id, photo.id)) return false;
             if (showVideosOnly && photo.mediaType !== 'video') return false;
-            if (activeSubFolder === 'all') return true;
-            const sf = (photo.subFolder || '').trim();
-            if (activeSubFolder === '__root__') return !sf;
-            return sf === activeSubFolder;
+            if (activeSubFolder !== 'all') {
+              const sf = (photo.subFolder || '').trim();
+              if (activeSubFolder === '__root__' ? sf : sf !== activeSubFolder) return false;
+            }
+            if (photoQuery) {
+              const hay = `${loc(photo.title)} ${photo.camera || ''} ${photo.subFolder || ''} ${photo.id || ''}`.toLowerCase();
+              if (!hay.includes(photoQuery)) return false;
+            }
+            return true;
           });
         if (state.photoSort === 'desc') displayEntries.reverse();
 
+        const loadMoreWrap = $('albumLoadMoreWrap');
         if (!displayEntries.length) {
-          grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center space-y-3"><p class="text-sm text-sub">${escapeHtml(t('emptyFavorites'))}</p><button type="button" id="emptyShowAllBtn" class="clay-pill px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${escapeHtml(t('showAllPhotosBtn'))}</button></div>`;
-          on('emptyShowAllBtn', 'click', () => { state.showFavoritesOnly = false; showVideosOnly = false; activeSubFolder = 'all'; renderAlbumDetail(); });
+          if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
+          const emptyMsg = photoQuery ? `ไม่พบไฟล์ที่ตรงกับ "${albumPhotoSearch.trim()}"` : t('emptyFavorites');
+          grid.innerHTML = `<div class="col-span-full clay-card rounded-[28px] p-10 text-center space-y-3"><p class="text-sm text-sub">${escapeHtml(emptyMsg)}</p><button type="button" id="emptyShowAllBtn" class="clay-pill px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer">${escapeHtml(t('showAllPhotosBtn'))}</button></div>`;
+          on('emptyShowAllBtn', 'click', () => {
+            state.showFavoritesOnly = false;
+            showVideosOnly = false;
+            activeSubFolder = 'all';
+            albumPhotoSearch = '';
+            visiblePhotoLimit = PHOTO_PAGE_SIZE;
+            if ($('albumPhotoSearchInput')) $('albumPhotoSearchInput').value = '';
+            if ($('albumPhotoSearchClearBtn')) $('albumPhotoSearchClearBtn').classList.add('hidden');
+            renderAlbumDetail();
+          });
           return;
         }
 
+        const visibleEntries = displayEntries.slice(0, visiblePhotoLimit);
+        if (loadMoreWrap) {
+          const remaining = displayEntries.length - visibleEntries.length;
+          if (remaining > 0) {
+            loadMoreWrap.classList.remove('hidden');
+            const nextBatch = Math.min(PHOTO_PAGE_SIZE, remaining);
+            if ($('albumLoadMoreMeta')) $('albumLoadMoreMeta').textContent = `กำลังแสดง ${visibleEntries.length} จาก ${displayEntries.length} รายการ`;
+            if ($('loadMorePhotosBtn')) $('loadMorePhotosBtn').textContent = `โหลดเพิ่มอีก ${nextBatch} รูป`;
+            if ($('loadAllPhotosBtn')) $('loadAllPhotosBtn').textContent = `แสดงทั้งหมด (${displayEntries.length})`;
+          } else {
+            loadMoreWrap.classList.add('hidden');
+          }
+        }
+
         const isDriveAlbum = alb.source === 'drive';
-        grid.innerHTML = displayEntries.map(({ photo, idx }) => {
+        grid.innerHTML = visibleEntries.map(({ photo, idx }) => {
           const isSelected = state.selectedIds.has(photo.id);
           const isFav = isPhotoFavorited(alb.id, photo.id);
           const isVideo = photo.mediaType === 'video';
@@ -4953,16 +5010,41 @@
         on('filterAllPhotosBtn', 'click', () => {
           state.showFavoritesOnly = false;
           showVideosOnly = false;
+          visiblePhotoLimit = PHOTO_PAGE_SIZE;
           renderAlbumDetail();
         });
         on('filterFavPhotosBtn', 'click', () => {
           state.showFavoritesOnly = true;
           showVideosOnly = false;
+          visiblePhotoLimit = PHOTO_PAGE_SIZE;
           renderAlbumDetail();
         });
         on('filterVideoPhotosBtn', 'click', () => {
           state.showFavoritesOnly = false;
           showVideosOnly = true;
+          visiblePhotoLimit = PHOTO_PAGE_SIZE;
+          renderAlbumDetail();
+        });
+        on('albumPhotoSearchInput', 'input', (e) => {
+          albumPhotoSearch = e.target.value || '';
+          visiblePhotoLimit = PHOTO_PAGE_SIZE;
+          if ($('albumPhotoSearchClearBtn')) $('albumPhotoSearchClearBtn').classList.toggle('hidden', !albumPhotoSearch.trim());
+          renderAlbumDetail();
+        });
+        on('albumPhotoSearchClearBtn', 'click', () => {
+          albumPhotoSearch = '';
+          visiblePhotoLimit = PHOTO_PAGE_SIZE;
+          if ($('albumPhotoSearchInput')) { $('albumPhotoSearchInput').value = ''; $('albumPhotoSearchInput').focus(); }
+          if ($('albumPhotoSearchClearBtn')) $('albumPhotoSearchClearBtn').classList.add('hidden');
+          renderAlbumDetail();
+        });
+        on('loadMorePhotosBtn', 'click', () => {
+          visiblePhotoLimit += PHOTO_PAGE_SIZE;
+          renderAlbumDetail();
+        });
+        on('loadAllPhotosBtn', 'click', () => {
+          const alb = getActiveAlbum();
+          visiblePhotoLimit = alb ? Math.max(alb.photos.length, visiblePhotoLimit + PHOTO_PAGE_SIZE) : 9999;
           renderAlbumDetail();
         });
         on('detailSlideshowBtn', 'click', () => {
