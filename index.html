@@ -1080,7 +1080,8 @@
 
   <!-- ==================== FLOATING BACK TO ALBUM TOP ==================== -->
   <button type="button" id="floatingBackTopBtn" aria-label="กลับไปหัวอัลบั้ม" title="กลับไปหัวอัลบั้ม"
-    class="fixed bottom-5 right-4 sm:right-6 z-30 w-11 h-11 rounded-full clay-card flex items-center justify-center text-base font-bold cursor-pointer transition-all duration-200 opacity-0 pointer-events-none translate-y-3 hover:scale-105">
+    class="fixed bottom-5 right-4 sm:right-6 z-40 w-11 h-11 rounded-2xl clay-card flex items-center justify-center text-base font-bold cursor-pointer shadow-lg transition-all duration-200 opacity-0 pointer-events-none translate-y-3 hover:scale-105"
+    style="color: var(--clay-terracotta);">
     ↑
   </button>
 
@@ -1103,7 +1104,7 @@
           <span class="text-sub" data-i18n="footerNote">ไฟล์ความละเอียดเต็มสงวนสิทธิ์สำหรับคนในกลุ่ม</span>
           <button type="button" id="footerLockBtn" class="hidden text-[var(--clay-terracotta)] hover:underline cursor-pointer" data-i18n="lockAgain">ล็อกรหัสอีกครั้ง</button>
           <button type="button" id="footerOwnerBtn" class="text-muted opacity-50 hover:opacity-100 transition-opacity cursor-pointer font-mono-tech text-[11px]" title="Owner Studio">Owner</button>
-          <a href="#top" class="clay-pill px-3.5 py-2 rounded-xl text-xs font-medium" data-i18n="backToTop">กลับขึ้นด้านบน ↑</a>
+          <a href="#gallery" class="clay-pill px-3.5 py-2 rounded-xl text-xs font-medium" data-i18n="backToTop">กลับขึ้นด้านบน ↑</a>
         </div>
       </div>
     </div>
@@ -1673,10 +1674,6 @@
     </div>
   </div>
 
-  <!-- ==================== FLOATING BACK TO TOP ==================== -->
-  <button type="button" id="backToTopBtn" aria-label="กลับด้านบนสุด" title="กลับด้านบนสุด"
-    class="hidden fixed bottom-6 right-4 sm:right-6 z-40 clay-card w-11 h-11 rounded-2xl flex items-center justify-center text-base font-bold cursor-pointer shadow-lg hover:scale-105 transition-transform"
-    style="color: var(--clay-terracotta);">↑</button>
 
   <!-- ==================== TOAST REGION ==================== -->
   <div id="toastRegion" class="fixed top-20 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
@@ -5586,12 +5583,10 @@
           const alb = getActiveAlbum();
           if (alb && alb.photos[state.lightboxIndex]) requireUnlock(() => downloadSinglePhoto(alb.photos[state.lightboxIndex]));
         });
-        on('backToTopBtn', 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
         window.addEventListener('scroll', () => {
           const docH = document.documentElement.scrollHeight - window.innerHeight;
           const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
           if ($('scrollProgressBar')) $('scrollProgressBar').style.width = `${pct}%`;
-          if ($('backToTopBtn')) $('backToTopBtn').classList.toggle('hidden', window.scrollY < 360);
         }, { passive: true });
 
         // Double-click zoom & mouse wheel zoom
