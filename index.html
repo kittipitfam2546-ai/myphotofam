@@ -440,7 +440,8 @@
     html.force-mobile #ownerModeBar { top: 8px; }
     html.force-mobile #viewportToggleBtn,
     html.force-mobile .desktop-nav-links,
-    html.force-mobile .mobile-hide-label { display: none !important; }
+    html.force-mobile .mobile-hide-label,
+    html.force-mobile #downloadAlbumAllBtn { display: none !important; }
     html.force-mobile .hero-grid { display: flex !important; flex-direction: column-reverse !important; gap: 1.5rem !important; }
     html.force-mobile .story-grid { grid-template-columns: 1fr !important; gap: 1.25rem !important; }
     html.force-mobile .story-grid > * { grid-column: 1 / -1 !important; width: 100% !important; }
@@ -907,7 +908,7 @@
               <button type="button" id="downloadFavoritesBtn" class="hidden clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" style="color: var(--clay-danger);">
                 ♥ บันทึกรูปโปรด
               </button>
-              <button type="button" id="downloadAlbumAllBtn" class="clay-btn-primary px-3.5 sm:px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadWholeAlbum">
+              <button type="button" id="downloadAlbumAllBtn" class="hidden lg:inline-flex items-center clay-btn-primary px-3.5 sm:px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="downloadWholeAlbum">
                 ดาวน์โหลดทั้งอัลบั้ม (.ZIP)
               </button>
               <button type="button" id="detailAddPhotoBtn" class="owner-only clay-pill px-3 py-2 rounded-2xl text-xs font-semibold cursor-pointer whitespace-nowrap" data-i18n="addPhotoBtn">+ เพิ่มรูปภาพ</button>
