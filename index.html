@@ -621,6 +621,32 @@
       opacity: 0.32;
       animation: bootOrbFloat 4.2s ease-in-out infinite alternate;
     }
+    .boot-stage-box {
+      position: relative;
+      width: 100%;
+      height: 164px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .boot-stage-box {
+        height: 180px;
+      }
+    }
+    .boot-scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    /* Scene 1: Icon pops in, shines, then exits cleanly before Scene 2 */
+    .boot-scene-icon {
+      animation: bootSceneIconFlow 1.12s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
     .boot-emblem-wrap {
       position: relative;
       width: 112px;
@@ -631,14 +657,14 @@
     }
     .boot-ring {
       position: absolute;
-      inset: -8px;
-      border-radius: 36px;
+      inset: -6px;
+      border-radius: 34px;
       border: 2px solid color-mix(in srgb, var(--clay-terracotta) 45%, transparent);
       opacity: 0;
-      animation: bootRingPulse 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.18s infinite;
+      animation: bootRingPulse 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.16s 1 forwards;
     }
     .boot-ring-2 {
-      animation-delay: 0.55s;
+      animation-delay: 0.38s;
     }
     .boot-emblem-card {
       position: relative;
@@ -649,68 +675,57 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: bootLogoPop 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
+      animation: bootLogoPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
     }
     .boot-emblem-card::after {
       content: '';
       position: absolute;
       inset: -40% -80%;
-      background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
-      transform: translateX(-100%);
-      animation: bootShine 1.15s ease-in-out 0.42s forwards;
+      background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.58) 50%, transparent 62%);
+      transform: translateX(-110%);
+      animation: bootShine 0.72s ease-in-out 0.32s forwards;
     }
-    .boot-stage-wordmark {
-      position: relative;
-      display: flex;
-      align-items: center;
+    /* Scene 2: App wordmark appears cleanly after Scene 1 is gone */
+    .boot-scene-title {
+      opacity: 0;
+      animation: bootSceneTitleIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.14s forwards;
+    }
+    .boot-wordmark-row {
+      display: inline-flex;
+      align-items: baseline;
       justify-content: center;
-      overflow: hidden;
+      gap: 0.28em;
+      line-height: 1.08;
+    }
+    .boot-word {
+      display: inline-block;
       opacity: 0;
-      animation: bootWordmarkReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.64s both;
+      animation: bootWordPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .boot-stage-wordmark::after {
-      content: '';
-      position: absolute;
-      inset: -30% -60%;
-      background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.52) 50%, transparent 62%);
-      transform: translateX(-115%);
-      pointer-events: none;
-      animation: bootShine 1.05s ease-in-out 1.08s forwards;
+    .boot-word-1 { animation-delay: 1.18s; }
+    .boot-word-2 { animation-delay: 1.32s; }
+    .boot-word-3 {
+      animation-delay: 1.46s;
+      color: var(--clay-terracotta);
     }
-    .boot-wordmark-img {
-      height: 54px;
-      width: auto;
-      max-width: 248px;
-      object-fit: contain;
-      display: block;
-      filter: drop-shadow(0 6px 14px rgba(122, 74, 54, 0.14));
-    }
-    @media (min-width: 640px) {
-      .boot-wordmark-img {
-        height: 64px;
-        max-width: 290px;
-      }
-    }
-    .boot-wordmark-fallback {
-      display: none;
-    }
-    .boot-stage-wordmark.is-fallback .boot-wordmark-img {
-      display: none;
-    }
-    .boot-stage-wordmark.is-fallback .boot-wordmark-fallback {
-      display: block;
-    }
-    .boot-title {
-      opacity: 0;
-      animation: bootTitleReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards;
+    .boot-accent-line {
+      width: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--clay-terracotta), #e38666, transparent);
+      animation: bootLineExpand 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.56s forwards;
     }
     .boot-sub {
       opacity: 0;
-      animation: bootFadeIn 0.5s ease-out 1.08s forwards;
+      animation: bootFadeIn 0.45s ease-out 1.66s forwards;
     }
     .boot-bar-wrap {
       opacity: 0;
-      animation: bootFadeIn 0.48s ease-out 0.98s forwards;
+      animation: bootFadeIn 0.45s ease-out 0.35s forwards;
+    }
+    .boot-skip-hint {
+      opacity: 0;
+      animation: bootFadeIn 0.45s ease-out 0.5s forwards;
     }
     .boot-progress-fill {
       position: relative;
@@ -725,6 +740,16 @@
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
       animation: bootBarGlow 1s linear infinite;
     }
+    @keyframes bootSceneIconFlow {
+      0% { opacity: 0; transform: scale(0.92); visibility: visible; }
+      18% { opacity: 1; transform: scale(1); visibility: visible; }
+      74% { opacity: 1; transform: scale(1); visibility: visible; }
+      100% { opacity: 0; transform: scale(1.12); visibility: hidden; }
+    }
+    @keyframes bootSceneTitleIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     @keyframes bootLogoPop {
       0% { opacity: 0; transform: scale(0.42) rotate(-8deg); }
       65% { opacity: 1; transform: scale(1.08) rotate(2deg); }
@@ -732,20 +757,20 @@
     }
     @keyframes bootRingPulse {
       0% { opacity: 0.7; transform: scale(0.86); }
-      100% { opacity: 0; transform: scale(1.48); }
+      100% { opacity: 0; transform: scale(1.38); }
     }
     @keyframes bootShine {
       0% { transform: translateX(-110%); }
       100% { transform: translateX(130%); }
     }
-    @keyframes bootWordmarkReveal {
-      0% { opacity: 0; transform: translateY(18px) scale(0.9); clip-path: inset(0 100% 0 0 round 16px); }
-      55% { opacity: 1; transform: translateY(-2px) scale(1.03); clip-path: inset(0 0 0 0 round 16px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 0 0 0 round 16px); }
+    @keyframes bootWordPop {
+      0% { opacity: 0; transform: translateY(18px) scale(0.88); filter: blur(4px); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.03); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
-    @keyframes bootTitleReveal {
-      0% { opacity: 0; transform: translateY(14px); letter-spacing: 0.22em; }
-      100% { opacity: 1; transform: translateY(0); letter-spacing: 0.03em; }
+    @keyframes bootLineExpand {
+      from { width: 0; opacity: 0; }
+      to { width: 132px; opacity: 1; }
     }
     @keyframes bootFadeIn {
       from { opacity: 0; transform: translateY(8px); }
@@ -774,24 +799,32 @@
     <div class="boot-hud-corner boot-hud-bl"></div>
     <div class="boot-hud-corner boot-hud-br"></div>
 
-    <div class="relative z-10 flex flex-col items-center text-center max-w-xs w-full gap-5">
-      <div class="boot-emblem-wrap">
-        <div class="boot-ring"></div>
-        <div class="boot-ring boot-ring-2"></div>
-        <div class="boot-emblem-card clay-card p-3">
-          <img src="assets/my-photo-fam-emblem-transparent.png" alt="my photo fam" class="w-full h-full object-contain" onerror="this.style.display='none';" />
+    <div class="relative z-10 flex flex-col items-center text-center max-w-sm w-full gap-6">
+      <div class="boot-stage-box">
+        <!-- Scene 1: App Icon -->
+        <div class="boot-scene boot-scene-icon">
+          <div class="boot-emblem-wrap">
+            <div class="boot-ring"></div>
+            <div class="boot-ring boot-ring-2"></div>
+            <div class="boot-emblem-card clay-card p-3">
+              <img src="assets/my-photo-fam-emblem-transparent.png" alt="my photo fam" class="w-full h-full object-contain" onerror="this.style.display='none';" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 2: App Title Wordmark (appears cleanly after Icon fades out) -->
+        <div class="boot-scene boot-scene-title gap-2.5">
+          <h1 class="boot-wordmark-row font-serif-editorial text-4xl sm:text-5xl font-semibold tracking-tight">
+            <span class="boot-word boot-word-1">my</span>
+            <span class="boot-word boot-word-2">photo</span>
+            <span class="boot-word boot-word-3">fam</span>
+          </h1>
+          <div class="boot-accent-line"></div>
+          <p class="boot-sub font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-muted">PHOTO ARCHIVE · PRESS START</p>
         </div>
       </div>
 
-      <div class="space-y-2 flex flex-col items-center">
-        <div class="boot-stage-wordmark px-4 py-2 rounded-2xl bg-[#faf7f2]/85 backdrop-blur-sm border border-[#e6d8ca]/70 shadow-sm">
-          <img src="assets/my-photo-fam-logo-transparent.png" alt="my photo fam" class="boot-wordmark-img" onerror="this.parentElement.classList.add('is-fallback');" />
-          <span class="boot-wordmark-fallback boot-title font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-wide text-[#3b2820]">my photo fam</span>
-        </div>
-        <p class="boot-sub font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-muted">PHOTO ARCHIVE · PRESS START</p>
-      </div>
-
-      <div class="boot-bar-wrap w-full max-w-[240px] space-y-2 pt-1">
+      <div class="boot-bar-wrap w-full max-w-[240px] space-y-2">
         <div class="clay-recessed h-3 rounded-full p-0.5 overflow-hidden">
           <div id="bootProgressFill" class="boot-progress-fill h-full rounded-full" style="width: 0%;"></div>
         </div>
@@ -802,7 +835,7 @@
       </div>
     </div>
 
-    <p class="boot-sub absolute bottom-6 font-mono-tech text-[10px] tracking-widest uppercase text-muted" style="bottom: max(22px, env(safe-area-inset-bottom, 22px));">แตะหน้าจอเพื่อข้าม · TAP TO SKIP</p>
+    <p class="boot-skip-hint absolute bottom-6 font-mono-tech text-[10px] tracking-widest uppercase text-muted" style="bottom: max(22px, env(safe-area-inset-bottom, 22px));">แตะหน้าจอเพื่อข้าม · TAP TO SKIP</p>
   </div>
 
   <!-- Top Scroll Progress Bar -->
@@ -6188,12 +6221,12 @@
         splash.addEventListener('click', finishSplash);
         window.addEventListener('keydown', onBootKey);
 
-        const duration = 2200;
+        const duration = 2500;
         const start = performance.now();
         const step = (now) => {
           if (dismissed) return;
           const raw = Math.min(1, (now - start) / duration);
-          // Ease-out game-style curve synced with Icon -> Wordmark -> Ready sequence
+          // Ease-out game-style curve synced with Scene 1 (Icon) -> Scene 2 (Wordmark) -> Ready
           const eased = raw < 0.72
             ? (raw / 0.72) * 0.84
             : 0.84 + ((raw - 0.72) / 0.28) * 0.16;
@@ -6201,16 +6234,15 @@
           if (fill) fill.style.width = `${pct}%`;
           if (pctEl) pctEl.textContent = `${pct}%`;
           if (statusEl) {
-            if (pct < 28) statusEl.textContent = 'กำลังเปิดเลนส์กล้อง…';
-            else if (pct < 62) statusEl.textContent = 'กำลังเผยโฉม my photo fam…';
-            else if (pct < 92) statusEl.textContent = 'โหลดอัลบั้มความทรงจำ…';
-            else if (pct < 100) statusEl.textContent = 'จัดแสงและโทนสี…';
+            if (pct < 42) statusEl.textContent = 'กำลังเปิดเลนส์กล้อง…';
+            else if (pct < 78) statusEl.textContent = 'my photo fam · PHOTO ARCHIVE';
+            else if (pct < 100) statusEl.textContent = 'โหลดอัลบั้มความทรงจำ…';
             else statusEl.textContent = 'READY · เข้าสู่คลังภาพ!';
           }
           if (raw < 1) {
             rafId = requestAnimationFrame(step);
           } else {
-            setTimeout(finishSplash, 280);
+            setTimeout(finishSplash, 320);
           }
         };
         rafId = requestAnimationFrame(step);
